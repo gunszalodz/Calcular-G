@@ -3,16 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Herramientas de Cálculo Rápido</title>
+  <title>Herramientas de cálculo rápido</title>
 
-  <!-- ============================================================
-       TEMA: inicialización temprana (antes de pintar la UI).
-       Usa SOLO ASCII para evitar problemas de codificación.
-       Guarda un índice numérico. Migra datos viejos automáticamente.
-       ============================================================ -->
+  <!-- Tema: se aplica antes de pintar para evitar parpadeo.
+       Solo ASCII. Guarda un índice numérico y migra valores viejos. -->
   <script>
   (function () {
-    var THEMES = ['original', 'pink', 'cafe', 'peach'];
+    var THEMES = ['original', 'pink', 'cafe', 'peach', 'mono'];
     function pickDefault() {
       var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       return dark ? 0 : 2;
@@ -29,7 +26,7 @@
           if (THEMES[k] === s) return k;
         }
         if (s === 'Café' || s === 'café' || s === 'CAFE') return 2;
-        if (s === 'Indigo' || s === 'indigo' || s === 'Fitness' || s === 'Peach') return 3; // Migración
+        if (s === 'Indigo' || s === 'indigo' || s === 'Fitness' || s === 'Peach') return 3;
         return null;
       } catch (e) { return null; }
     }
@@ -43,11 +40,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Calculadora">
+  <meta name="theme-color" id="meta-theme-color" content="#0e0b16">
   <link rel="apple-touch-icon" href="icon.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-J24FZD8KJQ"></script>
 <script>
@@ -59,99 +57,256 @@
 </script>
 
   <style>
-    /* ===== TEMA ORIGINAL (neón cian / rosa sobre carcasa oscura) ===== */
-    :root {
+    /* =========================================================
+       Temas
+       Todos definen las mismas variables; el resto del CSS
+       solo lee estas variables.
+       ========================================================= */
+
+    /* Original: oscuro, acento cian y pantalla rosa */
+    :root,
+    :root[data-theme="original"] {
       --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
       --font-num: "IBM Plex Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 
-      --bg: #07050d; --header-bg: transparent;
-      --body-bg: radial-gradient(120% 55% at 50% 0%, rgba(41,211,255,.20) 0%, transparent 65%), radial-gradient(110% 50% at 50% 100%, rgba(190,60,255,.22) 0%, transparent 65%), #0c0914;
-      --text: #eee6ff;
-      --accent: #3ddcff; --accent-hover: #86eaff; --accent-edge: #0a6f8a; --on-accent: #021016;
-      --title: #f6f0ff;
-      --title-glow: 0 0 8px rgba(41,211,255,.65);
-      --green: #6dffb0; --blue: #7cd4ff;
-      --panel: linear-gradient(180deg, #211b33 0%, #151120 100%);
-      --panel-border: #29d3ff; --panel-inner: #0d0a16;
-      --glow-c: rgba(41,211,255,.55); --glow-soft: rgba(41,211,255,.18);
-      --muted: #c9c2e6;
-      --field: #100c1b; --field-border: #4a4678; --focus: #3ddcff;
-      --btn2-bg: linear-gradient(180deg, #34324f 0%, #23213a 100%); --btn2-border: #5a5590;
-      --calc-hover: linear-gradient(180deg, #47446b 0%, #2f2c4b 100%); --calc-border: #4a4678;
-      --nav-bg: #0c0914; --nav-border: #2c2750;
-      --key-bg: linear-gradient(180deg, #3a3855 0%, #25233a 100%);
-      --key-alt: linear-gradient(180deg, #2f2d49 0%, #1d1b30 100%);
-      --key-edge: #05030a; --key-hi: rgba(255,255,255,.14);
-      --key-fg: #ff7ad9; --key-glow: 0 0 6px rgba(255,90,210,.55);
-      --op-glow: 0 0 6px rgba(61,220,255,.55);
-      --lcd-bg: #05030a; --lcd-fg: #ff4f93; --lcd-dim: #d27aa0; --lcd-glow: 0 0 8px rgba(255,79,147,.6);
-      --lcd-edge: #4a4678; --inset: rgba(0,0,0,.7);
+      --page: #08060e;
+      --bg: #0e0b16;
+      --surface: #15111f;
+      --border: #2a2440;
+      --text: #ece6fb;
+      --muted: #958db3;
+      --accent: #3ddcff;
+      --accent-edge: #1a9cbc;
+      --on-accent: #021016;
+      --green: #6dffb0;
+      --blue: #7cd4ff;
+      --violet: #c79bff;
+      --shadow: rgba(0, 0, 0, .35);
+
+      --field: #0e0b16;
+      --field-border: #3a3358;
+
+      --key: #1c1729;
+      --key-border: #2a2440;
+      --key-fn: #221c33;
+      --key-fn-fg: #ff8adf;
+      --key-op: #17293a;
+      --key-op-fg: #3ddcff;
+      --key-clear: #2c1830;
+      --key-clear-fg: #ff8adf;
+      --key-sci: #181424;
+      --press: brightness(1.35);
+      --hover: brightness(1.15);
+
+      --display: #07050d;
+      --display-border: #3a3358;
+      --display-fg: #ff5c9d;
+      --display-dim: #a3728c;
     }
 
-    /* ===== TEMA ROSA (neón magenta) ===== */
+    /* Rosa y negro */
     :root[data-theme="pink"] {
-      --bg: #08030a; --header-bg: transparent;
-      --body-bg: radial-gradient(120% 55% at 50% 0%, rgba(255,63,176,.28) 0%, transparent 65%), radial-gradient(110% 50% at 50% 100%, rgba(255,63,176,.22) 0%, transparent 65%), #0a0409;
+      --page: #070206;
+      --bg: #10050e;
+      --surface: #1a0a16;
+      --border: #3a1631;
       --text: #ffe9f6;
-      --accent: #ff5fc8; --accent-hover: #ff8fda; --accent-edge: #8f1058; --on-accent: #1a0010;
-      --title: #fff2fa;
-      --title-glow: 0 0 8px rgba(255,63,176,.7);
-      --green: #8dffd0; --blue: #cdb0ff;
-      --panel: linear-gradient(180deg, #2a1325 0%, #170a15 100%);
-      --panel-border: #ff3fb0; --panel-inner: #0e050c;
-      --glow-c: rgba(255,63,176,.55); --glow-soft: rgba(255,63,176,.20);
-      --muted: #f0c4de;
-      --field: #12060f; --field-border: #7a2560; --focus: #ff5fc8;
-      --btn2-bg: linear-gradient(180deg, #4a2040 0%, #2e132a 100%); --btn2-border: #9a3a7c;
-      --calc-hover: linear-gradient(180deg, #5f2a52 0%, #3a1934 100%); --calc-border: #7a2560;
-      --nav-bg: #0a0409; --nav-border: #4a1538;
-      --key-bg: linear-gradient(180deg, #43203b 0%, #2a1227 100%);
-      --key-alt: linear-gradient(180deg, #371a31 0%, #230f20 100%);
-      --key-edge: #05020a; --key-hi: rgba(255,170,225,.16);
-      --key-fg: #ffc2ec; --key-glow: 0 0 6px rgba(255,95,200,.55);
-      --op-glow: 0 0 6px rgba(255,95,200,.6);
-      --lcd-bg: #0a0309; --lcd-fg: #ff9ee0; --lcd-dim: #d58bbd; --lcd-glow: 0 0 8px rgba(255,120,210,.6);
-      --lcd-edge: #7a2560; --inset: rgba(0,0,0,.7);
+      --muted: #c595b4;
+      --accent: #ff5fc8;
+      --accent-edge: #c43a93;
+      --on-accent: #1a0010;
+      --green: #8dffd0;
+      --blue: #cdb0ff;
+      --violet: #ffb3e3;
+      --shadow: rgba(0, 0, 0, .4);
+
+      --field: #10050e;
+      --field-border: #4f1d43;
+
+      --key: #241020;
+      --key-border: #3a1631;
+      --key-fn: #2f1229;
+      --key-fn-fg: #ffb3e3;
+      --key-op: #3d1535;
+      --key-op-fg: #ff8fda;
+      --key-clear: #44162f;
+      --key-clear-fg: #ffc2dc;
+      --key-sci: #200d1c;
+      --press: brightness(1.3);
+      --hover: brightness(1.12);
+
+      --display: #0a0309;
+      --display-border: #4f1d43;
+      --display-fg: #ff9ee0;
+      --display-dim: #b77a9f;
     }
 
-    /* ===== TEMA CAFE (claro, sin brillo) ===== */
+    /* Café: claro */
     :root[data-theme="cafe"] {
-      --bg: #fbf5e8; --header-bg: transparent; --body-bg: #f2eada; --text: #2c2b28;
-      --accent: #7a5230; --accent-hover: #5e3d21; --accent-edge: #3f2812; --on-accent: #ffffff;
-      --title: #2b1a0a; --title-glow: none;
-      --green: #3f5a1f; --blue: #8a3f12;
-      --panel: #e8decb; --panel-border: #7a5230; --panel-inner: #f4ecd9;
-      --glow-c: rgba(0,0,0,0); --glow-soft: rgba(0,0,0,0);
-      --muted: #2c2b28;
-      --field: #faf6ee; --field-border: #b49c74; --focus: #7a5230;
-      --btn2-bg: #dfd2b9; --btn2-border: #a88f67; --calc-hover: #e9dfc8; --calc-border: #b49c74;
-      --nav-bg: #e8decb; --nav-border: #b49c74;
-      --key-bg: #f7f0e0; --key-alt: #efe5cf; --key-edge: #a88f67; --key-hi: rgba(255,255,255,.85);
-      --key-fg: #2b1a0a; --key-glow: none; --op-glow: none;
-      --lcd-bg: #c9cea8; --lcd-fg: #1f2714; --lcd-dim: #3f482b; --lcd-glow: none;
-      --lcd-edge: #7a5230; --inset: rgba(60,50,20,.35);
+      --page: #e8dcc4;
+      --bg: #f4ecdc;
+      --surface: #fbf7ef;
+      --border: #e0d0b0;
+      --text: #2b1a0a;
+      --muted: #7a5f42;
+      --accent: #7a5230;
+      --accent-edge: #5e3d21;
+      --on-accent: #ffffff;
+      --green: #4a6a24;
+      --blue: #8a3f12;
+      --violet: #6b4a8a;
+      --shadow: rgba(80, 50, 15, .08);
+
+      --field: #fffdf8;
+      --field-border: #d6c29c;
+
+      --key: #fffdf8;
+      --key-border: #e4d4b4;
+      --key-fn: #f1e5cc;
+      --key-fn-fg: #5a2d0c;
+      --key-op: #e8d5b0;
+      --key-op-fg: #5a2d0c;
+      --key-clear: #f2d6b8;
+      --key-clear-fg: #7a3510;
+      --key-sci: #f7efdf;
+      --press: brightness(.93);
+      --hover: brightness(.97);
+
+      --display: #d4d9b6;
+      --display-border: #bfc49c;
+      --display-fg: #1f2714;
+      --display-dim: #556040;
     }
 
-    /* ===== TEMA PEACH (Nueva referencia) ===== */
+    /* Peach: gris grafito con acento durazno */
     :root[data-theme="peach"] {
-      --bg: #1c1c1c; --header-bg: transparent; --body-bg: #1c1c1c; --text: #ffffff;
-      --accent: #ffb38a; --accent-hover: #ffcbb3; --accent-edge: #cc8a60; --on-accent: #1c1c1c;
-      --title: #ffffff; --title-glow: none;
-      --green: #ffb38a; --blue: #ff6b81;
-      --panel: #1c1c1c; --panel-border: #2a2a2a; --panel-inner: #1c1c1c;
-      --glow-c: transparent; --glow-soft: transparent;
-      --muted: #a0a0a0;
-      --field: #2a2a2a; --field-border: #444444; --focus: #ffb38a;
-      --btn2-bg: #333333; --btn2-border: #444444; --calc-hover: #444444; --calc-border: #444444;
-      --nav-bg: #1c1c1c; --nav-border: #2a2a2a;
-      --key-bg: #111111; --key-alt: #2a2a2a; --key-edge: #000000; --key-hi: rgba(255,255,255,.05);
-      --key-fg: #ffffff; --key-glow: none; --op-glow: none;
-      --lcd-bg: linear-gradient(180deg, #ffb38a 0%, #ff6b81 100%);
-      /* Textos del display en gris muy oscuro para máximo contraste */
-      --lcd-fg: #1c1c1c; --lcd-dim: rgba(28,28,28,.7); --lcd-glow: none;
-      --lcd-edge: #1c1c1c; --inset: rgba(0,0,0,.5);
+      --page: #1a1a1a;
+      --bg: #222222;
+      --surface: #2a2a2a;
+      --border: #3c3c3c;
+      --text: #f5f5f5;
+      --muted: #b0b0b0;
+      --accent: #ffb38a;
+      --accent-edge: #e0946b;
+      --on-accent: #2a1a12;
+      --green: #ffb38a;
+      --blue: #ff8f9f;
+      --violet: #ffd2b8;
+      --shadow: rgba(0, 0, 0, .25);
+
+      --field: #232323;
+      --field-border: #4d4d4d;
+
+      --key: #3d3d3d;
+      --key-border: #4a4a4a;
+      --key-fn: #474747;
+      --key-fn-fg: #ffd2bd;
+      --key-op: #f2b08d;
+      --key-op-fg: #2a1a12;
+      --key-clear: #54423a;
+      --key-clear-fg: #ffd2bd;
+      --key-sci: #363636;
+      --press: brightness(1.2);
+      --hover: brightness(1.08);
+
+      --display: #2f2925;
+      --display-border: #55443a;
+      --display-fg: #ffc3a3;
+      --display-dim: #b3917f;
     }
 
+    /* Grafito y naranja: fondo negro, teclas redondas */
+    :root[data-theme="mono"] {
+      --page: #000000;
+      --bg: #000000;
+      --surface: #000000;
+      --border: #262626;
+      --text: #ffffff;
+      --muted: #9a9a9a;
+      --accent: #ff9f0a;
+      --accent-edge: #ff9f0a;
+      --on-accent: #ffffff;
+      --green: #ff9f0a;
+      --blue: #a5a5a5;
+      --violet: #d4d4d4;
+      --shadow: transparent;
+
+      --field: #1c1c1c;
+      --field-border: #333333;
+
+      --key: #333333;
+      --key-border: #2a2a2a;
+      --key-fn: #a5a5a5;
+      --key-fn-fg: #000000;
+      --key-op: #ff9f0a;
+      --key-op-fg: #ffffff;
+      --key-clear: #a5a5a5;
+      --key-clear-fg: #000000;
+      --key-sci: #212121;
+      --press: brightness(1.35);
+      --hover: brightness(1.1);
+
+      --display: #000000;
+      --display-border: transparent;
+      --display-fg: #ffffff;
+      --display-dim: #8e8e8e;
+    }
+
+    /* Panel sin caja: todo sobre negro */
+    :root[data-theme="mono"] .tab-panel { border-color: transparent; box-shadow: none; padding: 10px 6px; }
+
+    /* Teclas: misma forma y tamaño que los demás temas, solo cambian los colores */
+    :root[data-theme="mono"] .calc-btn.sci.angle { --kf: var(--accent); }
+    :root[data-theme="mono"] .v-key:disabled { opacity: .25; }
+
+    /* En los teclados de las demás pestañas, la columna derecha va en naranja */
+    :root[data-theme="mono"] .v-key.fn { --kb: var(--key-op); --kf: #ffffff; font-weight: 600; }
+    :root[data-theme="mono"] .v-key.clear { --kb: #a5a5a5; --kf: #000000; }
+
+    /* Al tocar una tecla naranja se aclara */
+    :root[data-theme="mono"] .op:active,
+    :root[data-theme="mono"] .v-key.fn:active,
+    :root[data-theme="mono"] .calc-btn.equals:active { filter: brightness(1.25) saturate(.7); }
+
+    /* Pantalla: sin recuadro, número grande y fino */
+    :root[data-theme="mono"] .calc-display { height: 110px; padding: 6px 10px; }
+    :root[data-theme="mono"] .calc-main-value {
+      font-family: var(--font-ui);
+      font-weight: 300;
+      font-size: 3.4rem;
+      letter-spacing: 0;
+    }
+    :root[data-theme="mono"] .calc-history { font-family: var(--font-ui); }
+    :root[data-theme="mono"] #tab-standard.sci .calc-display { height: 72px; }
+    :root[data-theme="mono"] #tab-standard.sci .calc-main-value { font-size: 2.2rem; }
+
+    /* Resultados de las otras pestañas: destacados en naranja */
+    :root[data-theme="mono"] .result-box-compact {
+      background: rgba(255, 159, 10, .12);
+      border: 1px solid rgba(255, 159, 10, .55);
+      border-radius: 12px;
+    }
+    :root[data-theme="mono"] .result-label { color: #ffb648; }
+    :root[data-theme="mono"] .result-box-compact .text { color: #ffb02e; font-weight: 600; }
+    :root[data-theme="mono"] .btn-copy { border-color: rgba(255, 159, 10, .6); color: #ffb648; }
+    :root[data-theme="mono"] .btn-copy:hover { color: #ffffff; border-color: #ff9f0a; }
+
+    /* Campos */
+    :root[data-theme="mono"] .calc-table-layout { border-color: #262626; background: #111111; border-radius: 14px; }
+    :root[data-theme="mono"] .table-row,
+    :root[data-theme="mono"] .base-row-container { border-color: #262626; }
+    :root[data-theme="mono"] .table-cell-input input.active-input { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,159,10,.35); }
+
+    /* Selector de modo y pestañas */
+    :root[data-theme="mono"] .mode-switch { background: #1c1c1c; border-radius: 999px; }
+    :root[data-theme="mono"] .mode-switch button { border-radius: 999px; }
+    :root[data-theme="mono"] .mode-switch button.active { background: #a5a5a5; color: #000000; box-shadow: none; }
+    :root[data-theme="mono"] .icon-btn { background: #1c1c1c; border-color: #1c1c1c; border-radius: 999px; }
+    :root[data-theme="mono"] .toast { background: #333333; color: #ffffff; }
+
+    /* =========================================================
+       Base
+       ========================================================= */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -162,14 +317,22 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html { background: var(--page); }
+
     body {
-      background: var(--body-bg);
+      background: var(--bg);
       color: var(--text);
       height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      touch-action: manipulation;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (min-width: 560px) {
+      body { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
     }
 
     main::-webkit-scrollbar,
@@ -181,21 +344,23 @@
       scrollbar-width: none;
     }
 
+    button { font: inherit; color: inherit; }
+
+    /* =========================================================
+       Encabezado
+       ========================================================= */
     header {
-      padding: 8px 14px;
+      padding: 12px 16px 8px;
       display: flex;
       align-items: center;
       gap: 10px;
-      background-color: var(--header-bg);
       flex-shrink: 0;
     }
 
     header h1 {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: .02em;
-      color: var(--title);
-      text-shadow: var(--title-glow);
+      font-size: .95rem;
+      font-weight: 600;
+      color: var(--text);
       min-width: 0;
       white-space: nowrap;
       overflow: hidden;
@@ -205,133 +370,141 @@
     .header-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .icon-btn {
-      width: 28px;
-      height: 26px;
+      width: 34px;
+      height: 34px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: var(--btn2-bg);
-      border: 1px solid var(--btn2-border);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      box-shadow: inset 0 1px 0 var(--key-hi), 0 2px 0 var(--key-edge);
-      color: var(--accent);
-      font-size: 1rem;
-      line-height: 1;
+      color: var(--muted);
       cursor: pointer;
       padding: 0;
-      touch-action: manipulation;
     }
 
     .icon-btn svg {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       fill: none;
       stroke: currentColor;
-      stroke-width: 2;
+      stroke-width: 1.8;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
 
-    .icon-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--key-hi); }
+    .icon-btn:active { filter: var(--press); }
+
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--text); }
+    }
 
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 20px;
+      bottom: 24px;
       transform: translateX(-50%);
-      background: var(--panel-inner);
-      border: 1px solid var(--accent);
-      box-shadow: 0 0 10px var(--glow-c);
-      color: var(--title);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      background: var(--text);
+      color: var(--bg);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: .82rem;
+      font-weight: 500;
       max-width: 90%;
       text-align: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s;
+      transition: opacity .2s;
       z-index: 10;
     }
 
     .toast.show { opacity: 1; }
 
+    /* =========================================================
+       Pestañas superiores
+       ========================================================= */
     .nav-container {
       position: relative;
       flex-shrink: 0;
-      background-color: var(--nav-bg);
-      border-bottom: 1px solid var(--nav-border);
+      border-bottom: 1px solid var(--border);
     }
 
     .nav-container::after {
-      content: '';
+      content: "";
       position: absolute;
       top: 0;
       right: 0;
       bottom: 0;
-      width: 16px;
-      background: linear-gradient(to right, transparent, var(--nav-bg));
+      width: 24px;
+      background: linear-gradient(to right, transparent, var(--bg));
       pointer-events: none;
     }
 
     nav {
       display: flex;
-      justify-content: flex-start;
-      padding: 6px 6px 7px;
-      gap: 6px;
+      padding: 0 8px;
       overflow-x: auto;
-      scrollbar-width: thin;
-      scrollbar-color: var(--accent) transparent;
+      scrollbar-width: none;
+      scroll-behavior: smooth;
     }
 
-    nav::-webkit-scrollbar { height: 3px; }
-    nav::-webkit-scrollbar-thumb { background-color: var(--accent); border-radius: 2px; }
+    nav::-webkit-scrollbar { display: none; }
 
     .nav-item {
+      position: relative;
+      flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 4px;
-      background: var(--key-bg);
-      border: 1px solid var(--key-edge);
-      border-radius: 10px;
-      box-shadow: inset 0 1px 0 var(--key-hi), 0 2px 0 var(--key-edge);
+      gap: 3px;
+      background: none;
+      border: none;
       color: var(--muted);
-      font-size: 0.9rem;
-      font-weight: 600;
-      letter-spacing: .01em;
-      cursor: pointer;
-      padding: 7px 12px 6px;
-      min-width: 72px;
+      font-size: .72rem;
+      font-weight: 500;
       white-space: nowrap;
-      touch-action: manipulation;
-      flex-shrink: 0;
+      cursor: pointer;
+      padding: 6px 10px 8px;
+      min-width: 60px;
+    }
+
+    .nav-item::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity .15s;
+    }
+
+    .nav-item.active { color: var(--accent); }
+    .nav-item.active::after { opacity: 1; }
+
+    @media (hover: hover) {
+      .nav-item:not(.active):hover { color: var(--text); }
     }
 
     .nav-icon {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       fill: none;
       stroke: currentColor;
-      stroke-width: 2.2;
+      stroke-width: 1.7;
       stroke-linecap: round;
       stroke-linejoin: round;
       flex-shrink: 0;
     }
 
-    .nav-item.active {
-      color: var(--accent);
-      font-weight: 700;
-      border-color: var(--accent);
-      text-shadow: var(--op-glow);
-      box-shadow: inset 0 1px 0 var(--key-hi), 0 0 8px var(--glow-c);
-    }
-
+    /* =========================================================
+       Panel
+       ========================================================= */
     main {
       flex: 1;
-      padding: 15px; /* Un poco más de espacio alrededor */
+      padding: 12px;
       display: flex;
       flex-direction: column;
       overflow-y: auto;
@@ -340,294 +513,357 @@
 
     .tab-panel {
       display: none;
-      /* Los siguientes 4 valores hacen que no se estire al infinito y quede centrada */
       flex: 1;
-      max-height: 600px;
       width: 100%;
-      max-width: 500px;
-      margin: auto;
-
+      max-height: 720px;
+      margin: 0 auto;
       flex-direction: column;
-      background: var(--panel);
-      border-radius: 20px;
-      border: 1px solid var(--panel-border);
-      box-shadow:
-        0 0 0 2px var(--panel-border),
-        0 0 12px 3px var(--glow-c),
-        inset 0 0 0 3px var(--panel-inner),
-        inset 0 0 16px var(--glow-soft);
-      padding: 10px;
-      justify-content: flex-start;
-      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px var(--shadow), 0 4px 12px var(--shadow);
+      padding: 14px;
+      gap: 12px;
     }
 
     .tab-panel.active { display: flex; }
 
     .panel-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--title);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
       display: flex;
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
+      min-height: 30px;
     }
 
+    .panel-note {
+      margin-left: auto;
+      font-family: var(--font-num);
+      font-size: .72rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    /* =========================================================
+       Campos
+       ========================================================= */
     .calc-table-layout {
       display: flex;
       flex-direction: column;
-      border: 1px solid var(--field-border);
+      border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
-      background: var(--field);
+      flex-shrink: 0;
     }
 
     .table-row {
       display: flex;
       align-items: center;
-      border-bottom: 1px solid var(--field-border);
+      border-bottom: 1px solid var(--border);
     }
     .table-row:last-child { border-bottom: none; }
 
     .table-cell-label {
       flex: 1;
       padding: 10px 12px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 500;
+      color: var(--text);
       line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
-    .table-cell-label.green { color: var(--green); }
-    .table-cell-label.blue { color: var(--blue); }
-    .table-cell-label.accent { color: var(--accent); }
-    .table-cell-label.strong { color: var(--title); }
+    .table-cell-label::before {
+      content: "";
+      width: 3px;
+      height: 14px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      background: var(--border);
+    }
+    .table-cell-label.green::before  { background: var(--green); }
+    .table-cell-label.blue::before   { background: var(--blue); }
+    .table-cell-label.accent::before { background: var(--accent); }
+    .table-cell-label.violet::before { background: var(--violet); }
+    .table-cell-label.plain::before  { display: none; }
+
+    .label-stack { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .label-sub { font-family: var(--font-num); font-size: .68rem; font-weight: 400; color: var(--muted); }
 
     .table-cell-input {
-      width: 220px;
-      padding: 5px 10px;
+      position: relative;
+      width: 58%;
+      max-width: 250px;
+      padding: 6px 8px 6px 0;
       display: flex;
       align-items: center;
       justify-content: flex-end;
+      gap: 6px;
     }
 
     .table-cell-input input {
+      flex: 1;
       width: 100%;
       min-width: 0;
-      padding: 10px 8px;
-      background-color: var(--bg);
+      padding: 9px 10px;
+      background: var(--field);
       border: 1px solid var(--field-border);
       border-radius: 8px;
-      box-shadow: inset 0 2px 4px var(--inset);
-      color: var(--title);
+      color: var(--text);
       font-family: var(--font-num);
-      font-size: 1.25rem;
-      font-weight: 700;
+      font-size: 1.15rem;
+      font-weight: 500;
       text-align: right;
-      outline: none;
-      touch-action: manipulation;
       direction: ltr;
+      outline: none;
+      transition: border-color .12s, box-shadow .12s;
+    }
+
+    .table-cell-input input::placeholder { color: var(--muted); opacity: .55; }
+
+    .table-cell-input input.has-suffix { padding-right: 28px; }
+
+    .suffix {
+      position: absolute;
+      right: 19px;
+      font-family: var(--font-num);
+      font-size: .95rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .ratio-sep {
+      font-family: var(--font-num);
+      font-weight: 600;
+      color: var(--muted);
     }
 
     .table-cell-input select {
-      width: 78px;
+      width: 70px;
       flex-shrink: 0;
-      padding: 10px 4px;
-      background-color: var(--bg);
+      padding: 9px 20px 9px 8px;
+      background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 7px center;
+      -webkit-appearance: none;
+      appearance: none;
       border: 1px solid var(--field-border);
       border-radius: 8px;
-      color: var(--title);
+      color: var(--text);
       font-family: var(--font-num);
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-align: center;
+      font-size: .85rem;
+      font-weight: 500;
       outline: none;
-      touch-action: manipulation;
     }
 
     .table-cell-input input.active-input {
       border-color: var(--accent);
-      box-shadow: inset 0 2px 4px var(--inset), 0 0 0 1px var(--accent), 0 0 8px var(--glow-c);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
     }
 
-    .table-cell-input input:focus, .table-cell-input select:focus {
-      border-color: var(--focus);
-    }
+    .table-cell-input select:focus { border-color: var(--accent); }
 
-    .base-row-container {
-      display: flex;
-      flex-direction: column;
-      border-bottom: 1px solid var(--field-border);
-      background: var(--field);
-    }
+    /* Filas de bases: entrada + pegar/copiar en la misma línea */
+    .base-row-container { border-bottom: 1px solid var(--border); }
     .base-row-container:last-child { border-bottom: none; }
+    .base-row-container .table-row { border-bottom: none; }
 
-    .base-row-main { display: flex; align-items: center; }
+    .base-row-main .table-cell-label { flex: 0 0 auto; width: 96px; padding-right: 4px; }
+    .base-row-main .table-cell-input { flex: 1; width: auto; max-width: none; gap: 4px; }
+    .base-row-main input { font-size: 1.05rem; }
 
-    .base-row-actions {
+    .base-row-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+    .btn-action {
+      width: 34px;
+      height: 38px;
       display: flex;
-      justify-content: flex-end;
-      gap: 6px;
-      padding: 2px 12px 6px 12px;
-    }
-
-    .btn-action, .btn-copy {
-      background: var(--btn2-bg);
-      border: 1px solid var(--btn2-border);
-      box-shadow: inset 0 1px 0 var(--key-hi), 0 2px 0 var(--key-edge);
-      color: var(--title);
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      font-weight: 600;
+      color: var(--muted);
       cursor: pointer;
-      touch-action: manipulation;
+      padding: 0;
     }
 
-    .btn-action { padding: 4px 10px; font-size: 0.75rem; }
-    .btn-copy { padding: 6px 12px; font-size: 0.82rem; }
+    .btn-action svg, .btn-copy svg {
+      width: 15px; height: 15px;
+      fill: none; stroke: currentColor; stroke-width: 1.7;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
 
-    .btn-action:active, .btn-copy:active { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--key-hi); }
+    .btn-action:active, .btn-copy:active { filter: var(--press); }
 
     @media (hover: hover) {
-      .btn-action:hover, .btn-copy:hover { background: var(--calc-hover); }
+      .btn-action:hover { color: var(--text); border-color: var(--field-border); }
     }
 
+    /* =========================================================
+       Resultado
+       ========================================================= */
     .result-box-compact {
-      background: var(--lcd-bg);
-      border: 1px solid var(--lcd-edge);
+      background: var(--display);
+      border: 1px solid var(--display-border);
       border-radius: 10px;
-      box-shadow: inset 0 2px 8px var(--inset), inset 0 0 14px var(--glow-soft);
-      padding: 12px 14px;
+      padding: 10px 12px 10px 14px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      align-items: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
     }
+
+    .result-main { min-width: 0; }
+
+    .result-label {
+      font-size: .72rem;
+      font-weight: 500;
+      color: var(--display-dim);
+      margin-bottom: 2px;
+    }
+
     .result-box-compact .text {
-      color: var(--lcd-fg);
-      text-shadow: var(--lcd-glow);
+      color: var(--display-fg);
       font-family: var(--font-num);
-      font-weight: 700;
-      font-size: 1.15rem;
+      font-weight: 500;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-copy {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--display-dim);
+      border-radius: 7px;
+      color: var(--display-dim);
+      font-size: .8rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+
+    @media (hover: hover) {
+      .btn-copy:hover { color: var(--display-fg); border-color: var(--display-fg); }
     }
 
     .log-box-compact {
-      background: var(--bg);
-      border: 1px solid var(--field-border);
-      border-radius: 8px;
-      padding: 8px 12px;
       font-family: var(--font-num);
-      font-size: 0.78rem;
+      font-size: .76rem;
       color: var(--muted);
-      line-height: 1.35;
-      font-weight: 500;
+      line-height: 1.45;
+      min-height: 2.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
+    /* =========================================================
+       Teclas
+       ========================================================= */
     .v-key, .calc-btn {
-      background: var(--key-bg);
-      border: 1px solid var(--key-edge);
-      border-radius: 9px;
-      box-shadow: inset 0 1px 0 var(--key-hi), 0 2px 0 var(--key-edge);
-      color: var(--key-fg);
-      text-shadow: var(--key-glow);
+      background: var(--kb, var(--key));
+      color: var(--kf, var(--text));
+      border: 1px solid var(--key-border);
+      border-radius: 10px;
+      box-shadow: 0 1px 0 var(--key-border);
       font-family: var(--font-num);
-      font-size: 1.7rem;
-      font-weight: 700;
+      font-size: 1.3rem;
+      font-weight: 500;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 0;
-      touch-action: manipulation;
-      transition: transform .05s;
-    }
-
-    /* Estilos específicos para los botones de operadores en el tema Peach */
-    :root[data-theme="peach"] .v-key.op,
-    :root[data-theme="peach"] .calc-btn.op {
-      background: var(--accent);
-      color: var(--on-accent);
-      text-shadow: none;
-      border-color: var(--accent-edge);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 2px 0 var(--accent-edge);
-    }
-
-    :root[data-theme="peach"] .calc-btn.equals {
-      background: var(--accent);
-      color: var(--on-accent);
-      text-shadow: none;
-      border-color: var(--accent-edge);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 2px 0 var(--accent-edge);
+      min-height: 0;
+      transition: filter .08s, opacity .12s;
     }
 
     .v-key:active:not(:disabled), .calc-btn:active {
-      transform: translateY(2px);
-      box-shadow: inset 0 1px 0 var(--key-hi), 0 0 0 var(--key-edge);
-    }
-
-    :root[data-theme="peach"] .v-key.op:active,
-    :root[data-theme="peach"] .calc-btn.op:active,
-    :root[data-theme="peach"] .calc-btn.equals:active {
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 0 0 var(--accent-edge);
+      filter: var(--press);
+      transform: translateY(1px);
+      box-shadow: none;
     }
 
     @media (hover: hover) {
-      .v-key:hover:not(:disabled), .calc-btn:hover { background: var(--calc-hover); }
+      .v-key:hover:not(:disabled), .calc-btn:hover { filter: var(--hover); }
     }
 
-    .v-key:disabled { opacity: 0.35; cursor: not-allowed; }
+    .v-key:disabled { opacity: .28; cursor: not-allowed; box-shadow: none; }
 
-    .v-key.op, .calc-btn.op {
-      color: var(--accent);
-      font-weight: 800;
-      text-shadow: var(--op-glow);
-      font-size: 2.1rem;
+    .fn    { --kb: var(--key-fn);    --kf: var(--key-fn-fg); }
+    .op    { --kb: var(--key-op);    --kf: var(--key-op-fg); font-weight: 600; }
+    .clear { --kb: var(--key-clear); --kf: var(--key-clear-fg); font-weight: 600; font-size: 1.05rem !important; }
+
+    .calc-btn.equals {
+      --kb: var(--accent);
+      --kf: var(--on-accent);
+      border-color: var(--accent-edge);
+      box-shadow: 0 1px 0 var(--accent-edge);
+      font-size: 1.5rem;
+      font-weight: 600;
     }
 
-    :root[data-theme="peach"] .v-key.op,
-    :root[data-theme="peach"] .calc-btn.op {
-      color: var(--on-accent);
+    .key-icon {
+      width: 22px; height: 22px;
+      fill: none; stroke: currentColor; stroke-width: 1.7;
+      stroke-linecap: round; stroke-linejoin: round;
     }
 
     .virtual-keypad-compact {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      grid-auto-rows: 51px;
-      gap: 6px;
+      grid-template-rows: repeat(4, minmax(46px, 1fr));
+      gap: 8px;
+      flex: 1;
+      max-height: 340px;
       margin-top: auto;
     }
-
-    .virtual-keypad-compact .v-key { font-size: 1.7rem; }
-    .virtual-keypad-compact .v-key.op { font-size: 2rem; }
 
     .virtual-keypad-bases {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      grid-auto-rows: minmax(0, 1fr);
-      gap: 5px;
+      grid-template-rows: repeat(5, minmax(40px, 1fr));
+      gap: 6px;
       flex: 1;
       min-height: 0;
-      margin-top: 2px;
     }
 
+    .virtual-keypad-bases .hex { font-family: var(--font-num); }
+
+    /* =========================================================
+       Calculadora estándar / científica
+       ========================================================= */
     .calc-display {
-      background: var(--lcd-bg);
-      border: 1px solid var(--lcd-edge);
+      background: var(--display);
+      border: 1px solid var(--display-border);
       border-radius: 10px;
-      box-shadow: inset 0 2px 8px var(--inset), inset 0 0 14px var(--glow-soft);
       padding: 10px 14px;
       text-align: right;
-      margin-bottom: 6px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      height: 85px;
+      height: 96px;
+      flex-shrink: 0;
+      overflow: hidden;
     }
 
     .calc-history {
       font-family: var(--font-num);
-      font-size: 0.8rem;
-      color: var(--lcd-dim);
-      font-weight: 500;
+      font-size: .82rem;
+      color: var(--display-dim);
       min-height: 18px;
       white-space: nowrap;
       overflow: hidden;
@@ -635,41 +871,33 @@
 
     .calc-main-value {
       font-family: var(--font-num);
-      font-size: 2.3rem;
-      font-weight: 700;
-      color: var(--lcd-fg);
-      text-shadow: var(--lcd-glow);
+      font-size: 2.4rem;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--display-fg);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      letter-spacing: -.01em;
+    }
+
+    .calc-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
     }
 
     .calc-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      grid-auto-rows: minmax(42px, 1fr);
-      gap: 5px;
+      grid-template-rows: repeat(6, minmax(44px, 1fr));
+      gap: 8px;
       flex: 1;
     }
 
-    .calc-btn.equals {
-      background: var(--accent);
-      color: var(--on-accent);
-      text-shadow: none;
-      font-weight: 800;
-      border-color: var(--accent-edge);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 var(--accent-edge), 0 0 10px var(--glow-c);
-      font-size: 2.1rem;
-    }
-
-    .calc-btn.equals:active {
-      transform: translateY(2px);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 var(--accent-edge);
-    }
-
-    @media (hover: hover) {
-      .calc-btn.equals:hover { background: var(--accent-hover); }
-    }
+    .calc-btn { font-size: 1.35rem; }
 
     #calc-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -677,10 +905,9 @@
       margin-left: auto;
       display: flex;
       gap: 2px;
-      padding: 2px;
-      background: var(--field);
-      border: 1px solid var(--field-border);
-      border-radius: 9px;
+      padding: 3px;
+      background: var(--key-fn);
+      border-radius: 8px;
       flex-shrink: 0;
     }
 
@@ -688,119 +915,85 @@
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 7px;
+      font-size: .78rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 6px;
       cursor: pointer;
-      touch-action: manipulation;
     }
 
     .mode-switch button.active {
-      background: var(--accent);
-      color: var(--on-accent);
-      font-weight: 700;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .18);
     }
-
-    .calc-body { flex: 1; display: flex; flex-direction: column; }
 
     .sci-grid {
       display: none;
       grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      margin-bottom: 5px;
+      grid-template-rows: repeat(4, minmax(32px, 1fr));
+      gap: 6px;
     }
 
     .tab-panel.sci .sci-grid { display: grid; }
 
     .calc-btn.sci {
-      background: var(--key-alt);
-      font-size: 0.85rem;
-      color: var(--text);
-      text-shadow: none;
+      --kb: var(--key-sci);
+      --kf: var(--text);
+      font-family: var(--font-ui);
+      font-size: .85rem;
+      border-radius: 8px;
     }
 
-    .calc-btn.sci.angle { color: var(--accent); font-weight: 800; text-shadow: var(--op-glow); }
-    .calc-btn sup { font-size: 0.6em; }
+    .calc-btn.sci.angle { --kf: var(--accent); font-family: var(--font-num); font-weight: 600; font-size: .78rem; }
+    .calc-btn sup { font-size: .62em; margin-left: 1px; }
 
-    #tab-standard.sci .calc-display {
-      height: 52px !important;
-      padding: 4px 10px !important;
-      margin-bottom: 3px !important;
-      flex-shrink: 0 !important;
-    }
-
-    #tab-standard.sci .calc-main-value {
-      font-size: 1.4rem;
-      line-height: 1.1 !important;
-    }
-
-    #tab-standard.sci { min-height: 0 !important; }
-
-    #tab-standard.sci .calc-body { flex: 1 !important; min-height: 0; }
-
-    #tab-standard.sci .sci-grid {
-      gap: 3px !important;
-      margin-bottom: 3px !important;
-      flex: 4 1 0 !important;
-      min-height: 0;
-      grid-template-rows: repeat(4, minmax(0, 1fr));
-    }
-
+    /* Modo científico: más compacto para que entre todo */
+    #tab-standard.sci { gap: 8px; }
+    #tab-standard.sci .calc-display { height: 66px; padding: 6px 12px; }
+    #tab-standard.sci .calc-main-value { font-size: 1.7rem; }
+    #tab-standard.sci .calc-history { font-size: .75rem; min-height: 16px; }
+    #tab-standard.sci .calc-body { gap: 6px; }
+    #tab-standard.sci .sci-grid { flex: 4 1 0; }
     #tab-standard.sci .calc-grid {
-      gap: 3px !important;
-      flex: 6.5 1 0 !important;
-      min-height: 0;
-      grid-template-rows: repeat(6, minmax(0, 1fr));
+      flex: 6.5 1 0;
+      gap: 6px;
+      grid-template-rows: repeat(6, minmax(34px, 1fr));
     }
-
-    #tab-standard.sci .calc-btn {
-      padding: 0 !important;
-      min-height: 0;
-      font-size: 1.15rem !important;
-      border-radius: 7px;
-    }
-
-    #tab-standard.sci .calc-btn.op {
-      font-size: 1.5rem !important;
-    }
-
-    #tab-standard.sci .calc-btn.sci { font-size: 0.75rem !important; }
+    #tab-standard.sci .calc-btn { font-size: 1.05rem; border-radius: 8px; }
+    #tab-standard.sci .calc-btn.equals { font-size: 1.2rem; }
+    #tab-standard.sci .calc-btn.sci { font-size: .78rem; }
+    #tab-standard.sci .calc-btn.clear { font-size: .9rem !important; }
+    #tab-standard.sci .key-icon { width: 18px; height: 18px; }
 
     @media (max-width: 420px) {
       .mode-word { display: none; }
     }
 
-    /* ===== Ajustes de rendimiento para pantallas pequeñas =====
-       Se reducen capas de box-shadow (pintado caro en GPUs débiles) */
-    @media (max-width: 480px) {
-      .tab-panel {
-        box-shadow:
-          0 0 0 2px var(--panel-border),
-          0 0 8px 1px var(--glow-c),
-          inset 0 0 0 3px var(--panel-inner);
-      }
-      .result-box-compact, .calc-display {
-        box-shadow: inset 0 2px 6px var(--inset);
-      }
+    @media (max-height: 680px) {
+      .calc-display { height: 80px; }
+      .calc-main-value { font-size: 2rem; }
+      .virtual-keypad-compact { grid-template-rows: repeat(4, minmax(40px, 1fr)); }
+      .calc-grid { grid-template-rows: repeat(6, minmax(38px, 1fr)); }
+      .virtual-keypad-bases { grid-template-rows: repeat(5, minmax(34px, 1fr)); }
     }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>Herramientas de Cálculo Rápido</h1>
+    <h1>Herramientas de cálculo rápido</h1>
     <div class="header-actions">
       <button class="icon-btn" id="theme-btn" title="Cambiar tema" aria-label="Cambiar tema" onclick="toggleTheme()"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></button>
     </div>
   </header>
 
-  <!-- Navegación Superior -->
+  <!-- Pestañas -->
   <div class="nav-container">
     <nav>
       <button class="nav-item active" onclick="switchTab('tab-standard', this)">
         <svg class="nav-icon" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></svg>
-        <span>Estándar</span>
+        <span>Calculadora</span>
       </button>
       <button class="nav-item" onclick="switchTab('tab-p1', this)">
         <svg class="nav-icon" viewBox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
@@ -816,15 +1009,15 @@
       </button>
       <button class="nav-item" onclick="switchTab('tab-p4', this)">
         <svg class="nav-icon" viewBox="0 0 24 24"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
-        <span>Disminuir</span>
+        <span>Descontar</span>
       </button>
       <button class="nav-item" onclick="switchTab('tab-scale', this)">
         <svg class="nav-icon" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
         <span>Escalas</span>
       </button>
       <button class="nav-item" onclick="switchTab('tab-bases', this)">
-        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        <span>Bases (Bin/Hex)</span>
+        <svg class="nav-icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>Bases</span>
       </button>
       <button class="nav-item" onclick="switchTab('tab-data', this)">
         <svg class="nav-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
@@ -834,10 +1027,10 @@
   </div>
 
   <main>
-    <!-- TAB ESTÁNDAR / CIENTÍFICA -->
+    <!-- ESTÁNDAR / CIENTÍFICA -->
     <div id="tab-standard" class="tab-panel active">
       <div class="panel-title">
-        <span id="calc-title">Calculadora<span class="mode-word" id="calc-mode-word"> Estándar</span></span>
+        <span id="calc-title">Calculadora<span class="mode-word" id="calc-mode-word"> estándar</span></span>
         <div class="mode-switch" role="group" aria-label="Modo de la calculadora">
           <button id="mode-std" class="active" onclick="setCalcMode('standard')">Estándar</button>
           <button id="mode-sci" onclick="setCalcMode('scientific')">Científica</button>
@@ -848,85 +1041,79 @@
         <div class="calc-main-value" id="calc-display">0</div>
       </div>
       <div class="calc-body">
-      <div class="sci-grid">
-        <button class="calc-btn sci angle" id="btn-angle" title="Grados / Radianes" onclick="toggleAngle()">DEG</button>
-        <button class="calc-btn sci" title="Pi" onclick="calcConst('pi')">π</button>
-        <button class="calc-btn sci" title="Número e" onclick="calcConst('e')">e</button>
-        <button class="calc-btn sci" title="Valor absoluto" onclick="calcFunc('abs')">|x|</button>
-        <button class="calc-btn sci" title="Al cubo" onclick="calcFunc('cube')"><span>x<sup>3</sup></span></button>
+        <div class="sci-grid">
+          <button class="calc-btn sci angle" id="btn-angle" title="Grados / radianes" onclick="toggleAngle()">DEG</button>
+          <button class="calc-btn sci" title="Pi" onclick="calcConst('pi')">π</button>
+          <button class="calc-btn sci" title="Número e" onclick="calcConst('e')">e</button>
+          <button class="calc-btn sci" title="Valor absoluto" onclick="calcFunc('abs')">|x|</button>
+          <button class="calc-btn sci" title="Al cubo" onclick="calcFunc('cube')"><span>x<sup>3</sup></span></button>
 
-        <button class="calc-btn sci" title="Seno" onclick="calcFunc('sin')">sin</button>
-        <button class="calc-btn sci" title="Coseno" onclick="calcFunc('cos')">cos</button>
-        <button class="calc-btn sci" title="Tangente" onclick="calcFunc('tan')">tan</button>
-        <button class="calc-btn sci" title="Logaritmo natural" onclick="calcFunc('ln')">ln</button>
-        <button class="calc-btn sci" title="Logaritmo en base 10" onclick="calcFunc('log')">log</button>
+          <button class="calc-btn sci" title="Seno" onclick="calcFunc('sin')">sin</button>
+          <button class="calc-btn sci" title="Coseno" onclick="calcFunc('cos')">cos</button>
+          <button class="calc-btn sci" title="Tangente" onclick="calcFunc('tan')">tan</button>
+          <button class="calc-btn sci" title="Logaritmo natural" onclick="calcFunc('ln')">ln</button>
+          <button class="calc-btn sci" title="Logaritmo en base 10" onclick="calcFunc('log')">log</button>
 
-        <button class="calc-btn sci" title="Arco seno" onclick="calcFunc('asin')"><span>sin<sup>−1</sup></span></button>
-        <button class="calc-btn sci" title="Arco coseno" onclick="calcFunc('acos')"><span>cos<sup>−1</sup></span></button>
-        <button class="calc-btn sci" title="Arco tangente" onclick="calcFunc('atan')"><span>tan<sup>−1</sup></span></button>
-        <button class="calc-btn sci" title="e elevado a x" onclick="calcFunc('exp')"><span>e<sup>x</sup></span></button>
-        <button class="calc-btn sci" title="10 elevado a x" onclick="calcFunc('pow10')"><span>10<sup>x</sup></span></button>
+          <button class="calc-btn sci" title="Arco seno" onclick="calcFunc('asin')"><span>sin<sup>−1</sup></span></button>
+          <button class="calc-btn sci" title="Arco coseno" onclick="calcFunc('acos')"><span>cos<sup>−1</sup></span></button>
+          <button class="calc-btn sci" title="Arco tangente" onclick="calcFunc('atan')"><span>tan<sup>−1</sup></span></button>
+          <button class="calc-btn sci" title="e elevado a x" onclick="calcFunc('exp')"><span>e<sup>x</sup></span></button>
+          <button class="calc-btn sci" title="10 elevado a x" onclick="calcFunc('pow10')"><span>10<sup>x</sup></span></button>
 
-        <button class="calc-btn sci" title="Al cuadrado" onclick="calcFunc('sqr')"><span>x<sup>2</sup></span></button>
-        <button class="calc-btn sci" title="x elevado a y" onclick="calcOp('^')"><span>x<sup>y</sup></span></button>
-        <button class="calc-btn sci" title="Raíz cuadrada" onclick="calcFunc('sqrt')">√x</button>
-        <button class="calc-btn sci" title="Inverso (1/x)" onclick="calcFunc('inv')">1/x</button>
-        <button class="calc-btn sci" title="Factorial" onclick="calcFunc('fact')">n!</button>
-      </div>
-      <div class="calc-grid">
-        <!-- Fila 1 -->
-        <button class="calc-btn op" onclick="calcOp('%')">%</button>
-        <button class="calc-btn op" onclick="calcClearEntry()">CE</button>
-        <button class="calc-btn op" onclick="calcClear()">C</button>
-        <button class="calc-btn op" onclick="calcBackspace()">⌫</button>
+          <button class="calc-btn sci" title="Al cuadrado" onclick="calcFunc('sqr')"><span>x<sup>2</sup></span></button>
+          <button class="calc-btn sci" title="x elevado a y" onclick="calcOp('^')"><span>x<sup>y</sup></span></button>
+          <button class="calc-btn sci" title="Raíz cuadrada" onclick="calcFunc('sqrt')">√x</button>
+          <button class="calc-btn sci" title="Inverso (1/x)" onclick="calcFunc('inv')">1/x</button>
+          <button class="calc-btn sci" title="Factorial" onclick="calcFunc('fact')">n!</button>
+        </div>
+        <div class="calc-grid">
+          <button class="calc-btn fn" title="Porcentaje" onclick="calcOp('%')">%</button>
+          <button class="calc-btn clear" title="Borrar entrada" onclick="calcClearEntry()">CE</button>
+          <button class="calc-btn clear" title="Borrar todo" onclick="calcClear()">C</button>
+          <button class="calc-btn fn" title="Borrar último" aria-label="Borrar último" onclick="calcBackspace()"><svg class="key-icon" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg></button>
 
-        <!-- Fila 2 -->
-        <button class="calc-btn op" onclick="calcToggleSign()">±</button>
-        <button class="calc-btn sci" title="Abrir paréntesis" onclick="calcParen('(')">(</button>
-        <button class="calc-btn sci" title="Cerrar paréntesis" onclick="calcParen(')')">)</button>
-        <button class="calc-btn op" onclick="calcOp('/')">÷</button>
+          <button class="calc-btn fn" title="Cambiar signo" onclick="calcToggleSign()">±</button>
+          <button class="calc-btn fn" title="Abrir paréntesis" onclick="calcParen('(')">(</button>
+          <button class="calc-btn fn" title="Cerrar paréntesis" onclick="calcParen(')')">)</button>
+          <button class="calc-btn op" onclick="calcOp('/')">÷</button>
 
-        <!-- Fila 3 -->
-        <button class="calc-btn" onclick="calcNum('7')">7</button>
-        <button class="calc-btn" onclick="calcNum('8')">8</button>
-        <button class="calc-btn" onclick="calcNum('9')">9</button>
-        <button class="calc-btn op" onclick="calcOp('*')">×</button>
+          <button class="calc-btn" onclick="calcNum('7')">7</button>
+          <button class="calc-btn" onclick="calcNum('8')">8</button>
+          <button class="calc-btn" onclick="calcNum('9')">9</button>
+          <button class="calc-btn op" onclick="calcOp('*')">×</button>
 
-        <!-- Fila 4 -->
-        <button class="calc-btn" onclick="calcNum('4')">4</button>
-        <button class="calc-btn" onclick="calcNum('5')">5</button>
-        <button class="calc-btn" onclick="calcNum('6')">6</button>
-        <button class="calc-btn op" onclick="calcOp('-')">-</button>
+          <button class="calc-btn" onclick="calcNum('4')">4</button>
+          <button class="calc-btn" onclick="calcNum('5')">5</button>
+          <button class="calc-btn" onclick="calcNum('6')">6</button>
+          <button class="calc-btn op" onclick="calcOp('-')">−</button>
 
-        <!-- Fila 5 -->
-        <button class="calc-btn" onclick="calcNum('1')">1</button>
-        <button class="calc-btn" onclick="calcNum('2')">2</button>
-        <button class="calc-btn" onclick="calcNum('3')">3</button>
-        <button class="calc-btn op" onclick="calcOp('+')">+</button>
+          <button class="calc-btn" onclick="calcNum('1')">1</button>
+          <button class="calc-btn" onclick="calcNum('2')">2</button>
+          <button class="calc-btn" onclick="calcNum('3')">3</button>
+          <button class="calc-btn op" onclick="calcOp('+')">+</button>
 
-        <!-- Fila 6 -->
-        <button class="calc-btn" onclick="calcNum('.')">.</button>
-        <button class="calc-btn" onclick="calcNum('0')">0</button>
-        <button class="calc-btn" onclick="calcNum(',')">,</button>
-        <button class="calc-btn equals" onclick="calcEquals()">=</button>
-      </div>
+          <button class="calc-btn" onclick="calcNum('.')">.</button>
+          <button class="calc-btn" onclick="calcNum('0')">0</button>
+          <button class="calc-btn" onclick="calcNum(',')">,</button>
+          <button class="calc-btn equals" onclick="calcEquals()">=</button>
+        </div>
       </div>
     </div>
 
-    <!-- TAB PORCENTAJE DEL VALOR -->
+    <!-- PORCENTAJE DE UN VALOR -->
     <div id="tab-p1" class="tab-panel">
-      <div class="panel-title">Porcentaje de un Valor</div>
+      <div class="panel-title">Porcentaje de un valor</div>
 
       <div class="calc-table-layout">
         <div class="table-row">
-          <div class="table-cell-label green">Porcentaje (%)</div>
-          <div class="table-cell-input" style="position: relative;">
-            <input type="text" inputmode="none" id="p1-percent" placeholder="0" oninput="calcP1()" onclick="setActiveInput(this)" readonly style="padding-right: 30px;">
-            <span style="position: absolute; right: 16px; color: var(--green); font-family: var(--font-num); font-weight: 700; pointer-events: none;">%</span>
+          <div class="table-cell-label green">Porcentaje</div>
+          <div class="table-cell-input">
+            <input type="text" inputmode="none" id="p1-percent" class="has-suffix" placeholder="0" oninput="calcP1()" onclick="setActiveInput(this)" readonly>
+            <span class="suffix">%</span>
           </div>
         </div>
         <div class="table-row">
-          <div class="table-cell-label blue">Valor Total</div>
+          <div class="table-cell-label blue">Valor total</div>
           <div class="table-cell-input">
             <input type="text" inputmode="none" id="p1-value" placeholder="0" oninput="calcP1()" onclick="setActiveInput(this)" readonly>
           </div>
@@ -934,44 +1121,44 @@
       </div>
 
       <div class="result-box-compact">
-        <div class="text" id="p1-result-text">Resultado = 0</div>
-        <button class="btn-copy" onclick="copyText('p1-result-text')">Copiar</button>
+        <div class="result-main">
+          <div class="result-label">Resultado</div>
+          <div class="text" id="p1-result-text">0</div>
+        </div>
+        <button class="btn-copy" onclick="copyText('p1-result-text')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</button>
       </div>
 
       <div class="virtual-keypad-compact">
         <button class="v-key" onclick="vKey('7')">7</button>
         <button class="v-key" onclick="vKey('8')">8</button>
         <button class="v-key" onclick="vKey('9')">9</button>
-        <button class="v-key op" onclick="vKey('back')">⌫</button>
-
+        <button class="v-key fn" aria-label="Borrar" onclick="vKey('back')"><svg class="key-icon" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg></button>
         <button class="v-key" onclick="vKey('4')">4</button>
         <button class="v-key" onclick="vKey('5')">5</button>
         <button class="v-key" onclick="vKey('6')">6</button>
-        <button class="v-key op" onclick="vKey('.')">.</button>
-
+        <button class="v-key fn" onclick="vKey('.')">.</button>
         <button class="v-key" onclick="vKey('1')">1</button>
         <button class="v-key" onclick="vKey('2')">2</button>
         <button class="v-key" onclick="vKey('3')">3</button>
-        <button class="v-key op" onclick="vKey(',')">,</button>
-
+        <button class="v-key fn" onclick="vKey(',')">,</button>
         <button class="v-key" style="grid-column: span 2;" onclick="vKey('0')">0</button>
-        <button class="v-key op" style="grid-column: span 2;" onclick="clearP1()">CE</button>
+        <button class="v-key clear" style="grid-column: span 2;" onclick="clearP1()">CE</button>
       </div>
     </div>
 
-    <!-- TAB QUÉ PORCENTAJE ES -->
+    <!-- QUÉ PORCENTAJE ES -->
     <div id="tab-p2" class="tab-panel">
       <div class="panel-title">¿Qué porcentaje es?</div>
 
       <div class="calc-table-layout">
         <div class="table-row">
-          <div class="table-cell-label green">Valor Total (100%)</div>
+          <div class="table-cell-label green">Valor total (100%)</div>
           <div class="table-cell-input">
             <input type="text" inputmode="none" id="p2-total" placeholder="0" oninput="calcP2()" onclick="setActiveInput(this)" readonly>
           </div>
         </div>
         <div class="table-row">
-          <div class="table-cell-label blue">Valor Parcial</div>
+          <div class="table-cell-label blue">Valor parcial</div>
           <div class="table-cell-input">
             <input type="text" inputmode="none" id="p2-part" placeholder="0" oninput="calcP2()" onclick="setActiveInput(this)" readonly>
           </div>
@@ -979,145 +1166,141 @@
       </div>
 
       <div class="result-box-compact">
-        <div class="text" id="p2-result-text">Porcentaje = 0%</div>
-        <button class="btn-copy" onclick="copyText('p2-result-text')">Copiar</button>
+        <div class="result-main">
+          <div class="result-label">Porcentaje</div>
+          <div class="text" id="p2-result-text">0%</div>
+        </div>
+        <button class="btn-copy" onclick="copyText('p2-result-text')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</button>
       </div>
 
       <div class="virtual-keypad-compact">
         <button class="v-key" onclick="vKey('7')">7</button>
         <button class="v-key" onclick="vKey('8')">8</button>
         <button class="v-key" onclick="vKey('9')">9</button>
-        <button class="v-key op" onclick="vKey('back')">⌫</button>
-
+        <button class="v-key fn" aria-label="Borrar" onclick="vKey('back')"><svg class="key-icon" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg></button>
         <button class="v-key" onclick="vKey('4')">4</button>
         <button class="v-key" onclick="vKey('5')">5</button>
         <button class="v-key" onclick="vKey('6')">6</button>
-        <button class="v-key op" onclick="vKey('.')">.</button>
-
+        <button class="v-key fn" onclick="vKey('.')">.</button>
         <button class="v-key" onclick="vKey('1')">1</button>
         <button class="v-key" onclick="vKey('2')">2</button>
         <button class="v-key" onclick="vKey('3')">3</button>
-        <button class="v-key op" onclick="vKey(',')">,</button>
-
+        <button class="v-key fn" onclick="vKey(',')">,</button>
         <button class="v-key" style="grid-column: span 2;" onclick="vKey('0')">0</button>
-        <button class="v-key op" style="grid-column: span 2;" onclick="clearP2()">CE</button>
+        <button class="v-key clear" style="grid-column: span 2;" onclick="clearP2()">CE</button>
       </div>
     </div>
 
-    <!-- TAB AUMENTAR -->
+    <!-- AUMENTAR -->
     <div id="tab-p3" class="tab-panel">
-      <div class="panel-title">Aumentar Porcentaje</div>
+      <div class="panel-title">Aumentar un porcentaje</div>
 
       <div class="calc-table-layout">
         <div class="table-row">
-          <div class="table-cell-label green">Valor Inicial</div>
+          <div class="table-cell-label green">Valor inicial</div>
           <div class="table-cell-input">
             <input type="text" inputmode="none" id="p3-value" placeholder="0" oninput="calcP3()" onclick="setActiveInput(this)" readonly>
           </div>
         </div>
         <div class="table-row">
-          <div class="table-cell-label blue">% a Aumentar</div>
-          <div class="table-cell-input" style="position: relative;">
-            <input type="text" inputmode="none" id="p3-percent" placeholder="0" oninput="calcP3()" onclick="setActiveInput(this)" readonly style="padding-right: 30px;">
-            <span style="position: absolute; right: 16px; color: var(--blue); font-family: var(--font-num); font-weight: 700; pointer-events: none;">%</span>
+          <div class="table-cell-label blue">Aumento</div>
+          <div class="table-cell-input">
+            <input type="text" inputmode="none" id="p3-percent" class="has-suffix" placeholder="0" oninput="calcP3()" onclick="setActiveInput(this)" readonly>
+            <span class="suffix">%</span>
           </div>
         </div>
       </div>
 
       <div class="result-box-compact">
-        <div class="text" id="p3-result-text">Resultado = 0</div>
-        <button class="btn-copy" onclick="copyText('p3-result-text')">Copiar</button>
+        <div class="result-main">
+          <div class="result-label">Valor final</div>
+          <div class="text" id="p3-result-text">0</div>
+        </div>
+        <button class="btn-copy" onclick="copyText('p3-result-text')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</button>
       </div>
 
       <div class="virtual-keypad-compact">
         <button class="v-key" onclick="vKey('7')">7</button>
         <button class="v-key" onclick="vKey('8')">8</button>
         <button class="v-key" onclick="vKey('9')">9</button>
-        <button class="v-key op" onclick="vKey('back')">⌫</button>
-
+        <button class="v-key fn" aria-label="Borrar" onclick="vKey('back')"><svg class="key-icon" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg></button>
         <button class="v-key" onclick="vKey('4')">4</button>
         <button class="v-key" onclick="vKey('5')">5</button>
         <button class="v-key" onclick="vKey('6')">6</button>
-        <button class="v-key op" onclick="vKey('.')">.</button>
-
+        <button class="v-key fn" onclick="vKey('.')">.</button>
         <button class="v-key" onclick="vKey('1')">1</button>
         <button class="v-key" onclick="vKey('2')">2</button>
         <button class="v-key" onclick="vKey('3')">3</button>
-        <button class="v-key op" onclick="vKey(',')">,</button>
-
+        <button class="v-key fn" onclick="vKey(',')">,</button>
         <button class="v-key" style="grid-column: span 2;" onclick="vKey('0')">0</button>
-        <button class="v-key op" style="grid-column: span 2;" onclick="clearP3()">CE</button>
+        <button class="v-key clear" style="grid-column: span 2;" onclick="clearP3()">CE</button>
       </div>
     </div>
 
-    <!-- TAB DISMINUIR -->
+    <!-- DISMINUIR -->
     <div id="tab-p4" class="tab-panel">
-      <div class="panel-title">Disminuir Porcentaje</div>
+      <div class="panel-title">Descontar un porcentaje</div>
 
       <div class="calc-table-layout">
         <div class="table-row">
-          <div class="table-cell-label green">Valor Inicial</div>
+          <div class="table-cell-label green">Valor inicial</div>
           <div class="table-cell-input">
             <input type="text" inputmode="none" id="p4-value" placeholder="0" oninput="calcP4()" onclick="setActiveInput(this)" readonly>
           </div>
         </div>
         <div class="table-row">
-          <div class="table-cell-label blue">% a Descontar</div>
-          <div class="table-cell-input" style="position: relative;">
-            <input type="text" inputmode="none" id="p4-percent" placeholder="0" oninput="calcP4()" onclick="setActiveInput(this)" readonly style="padding-right: 30px;">
-            <span style="position: absolute; right: 16px; color: var(--blue); font-family: var(--font-num); font-weight: 700; pointer-events: none;">%</span>
+          <div class="table-cell-label blue">Descuento</div>
+          <div class="table-cell-input">
+            <input type="text" inputmode="none" id="p4-percent" class="has-suffix" placeholder="0" oninput="calcP4()" onclick="setActiveInput(this)" readonly>
+            <span class="suffix">%</span>
           </div>
         </div>
       </div>
 
       <div class="result-box-compact">
-        <div class="text" id="p4-result-text">Resultado = 0</div>
-        <button class="btn-copy" onclick="copyText('p4-result-text')">Copiar</button>
+        <div class="result-main">
+          <div class="result-label">Valor final</div>
+          <div class="text" id="p4-result-text">0</div>
+        </div>
+        <button class="btn-copy" onclick="copyText('p4-result-text')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</button>
       </div>
 
       <div class="virtual-keypad-compact">
         <button class="v-key" onclick="vKey('7')">7</button>
         <button class="v-key" onclick="vKey('8')">8</button>
         <button class="v-key" onclick="vKey('9')">9</button>
-        <button class="v-key op" onclick="vKey('back')">⌫</button>
-
+        <button class="v-key fn" aria-label="Borrar" onclick="vKey('back')"><svg class="key-icon" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg></button>
         <button class="v-key" onclick="vKey('4')">4</button>
         <button class="v-key" onclick="vKey('5')">5</button>
         <button class="v-key" onclick="vKey('6')">6</button>
-        <button class="v-key op" onclick="vKey('.')">.</button>
-
+        <button class="v-key fn" onclick="vKey('.')">.</button>
         <button class="v-key" onclick="vKey('1')">1</button>
         <button class="v-key" onclick="vKey('2')">2</button>
         <button class="v-key" onclick="vKey('3')">3</button>
-        <button class="v-key op" onclick="vKey(',')">,</button>
-
+        <button class="v-key fn" onclick="vKey(',')">,</button>
         <button class="v-key" style="grid-column: span 2;" onclick="vKey('0')">0</button>
-        <button class="v-key op" style="grid-column: span 2;" onclick="clearP4()">CE</button>
+        <button class="v-key clear" style="grid-column: span 2;" onclick="clearP4()">CE</button>
       </div>
     </div>
 
-    <!-- TAB ESCALAS -->
+    <!-- ESCALAS -->
     <div id="tab-scale" class="tab-panel">
-      <div class="panel-title">Conversión de Escala</div>
-
-      <div class="log-box-compact" id="scale-log" style="border: none; background: transparent; padding: 0; min-height: 2.6rem; display: flex; flex-direction: column; justify-content: center;">
-        • Ingrese valores.
-      </div>
+      <div class="panel-title">Conversión de escala</div>
 
       <div class="calc-table-layout">
         <div class="table-row">
-          <div class="table-cell-label strong">Escala (ej: 1:2)</div>
+          <div class="table-cell-label plain">Escala</div>
           <div class="table-cell-input">
             <input type="text" inputmode="none" id="scale-r1" value="1" onclick="setActiveInput(this)" readonly>
-            <span style="color: var(--accent); font-weight: 800; padding: 0 4px;">:</span>
+            <span class="ratio-sep">:</span>
             <input type="text" inputmode="none" id="scale-r2" value="2" onclick="setActiveInput(this)" readonly>
           </div>
         </div>
         <div class="table-row">
-          <div class="table-cell-label green">Longitud real</div>
+          <div class="table-cell-label green">Medida real</div>
           <div class="table-cell-input">
             <input type="text" inputmode="none" id="scale-real" placeholder="0" oninput="calcScale('real')" onclick="setActiveInput(this)" readonly>
-            <select id="scale-unit-real" onchange="calcScale('real')" style="margin-left: 4px;">
+            <select id="scale-unit-real" onchange="calcScale('real')">
               <option value="milímetro">mm</option>
               <option value="centímetro" selected>cm</option>
               <option value="metro">m</option>
@@ -1125,10 +1308,10 @@
           </div>
         </div>
         <div class="table-row">
-          <div class="table-cell-label blue">Longitud de escala</div>
+          <div class="table-cell-label blue">En escala</div>
           <div class="table-cell-input">
             <input type="text" inputmode="none" id="scale-plan" placeholder="0" oninput="calcScale('plan')" onclick="setActiveInput(this)" readonly>
-            <select id="scale-unit-plan" onchange="calcScale('plan')" style="margin-left: 4px;">
+            <select id="scale-unit-plan" onchange="calcScale('plan')">
               <option value="milímetro">mm</option>
               <option value="centímetro" selected>cm</option>
               <option value="metro">m</option>
@@ -1138,85 +1321,87 @@
       </div>
 
       <div class="result-box-compact">
-        <div class="text" id="scale-result-text">Escala = 0 cm</div>
-        <button class="btn-copy" onclick="copyText('scale-result-text')">Copiar</button>
+        <div class="result-main">
+          <div class="result-label">Medida en escala</div>
+          <div class="text" id="scale-result-text">0 cm</div>
+        </div>
+        <button class="btn-copy" onclick="copyText('scale-result-text')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</button>
       </div>
+
+      <div class="log-box-compact" id="scale-log">Sin medidas cargadas</div>
 
       <div class="virtual-keypad-compact">
         <button class="v-key" onclick="vKey('7')">7</button>
         <button class="v-key" onclick="vKey('8')">8</button>
         <button class="v-key" onclick="vKey('9')">9</button>
-        <button class="v-key op" onclick="vKey('back')">⌫</button>
-
+        <button class="v-key fn" aria-label="Borrar" onclick="vKey('back')"><svg class="key-icon" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg></button>
         <button class="v-key" onclick="vKey('4')">4</button>
         <button class="v-key" onclick="vKey('5')">5</button>
         <button class="v-key" onclick="vKey('6')">6</button>
-        <button class="v-key op" onclick="vKey('.')">.</button>
-
+        <button class="v-key fn" onclick="vKey('.')">.</button>
         <button class="v-key" onclick="vKey('1')">1</button>
         <button class="v-key" onclick="vKey('2')">2</button>
         <button class="v-key" onclick="vKey('3')">3</button>
-        <button class="v-key op" onclick="vKey(',')">,</button>
-
+        <button class="v-key fn" onclick="vKey(',')">,</button>
         <button class="v-key" style="grid-column: span 2;" onclick="vKey('0')">0</button>
-        <button class="v-key op" style="grid-column: span 2;" onclick="clearScale()">CE</button>
+        <button class="v-key clear" style="grid-column: span 2;" onclick="clearScale()">CE</button>
       </div>
     </div>
 
-    <!-- TAB CONVERSIÓN DE BASES NUMÉRICAS -->
+    <!-- BASES NUMÉRICAS -->
     <div id="tab-bases" class="tab-panel">
-      <div class="panel-title">Sistemas Numéricos</div>
+      <div class="panel-title">Sistemas numéricos</div>
 
       <div class="calc-table-layout">
         <div class="base-row-container">
           <div class="base-row-main table-row">
-            <div class="table-cell-label green">Decimal (10)</div>
+            <div class="table-cell-label green"><span class="label-stack">Decimal<span class="label-sub">base 10</span></span></div>
             <div class="table-cell-input">
               <input type="text" inputmode="none" id="base-dec" placeholder="0" oninput="calcBases('dec')" onclick="setActiveBaseInput('base-dec', 'dec')" readonly>
+              <div class="base-row-actions">
+                <button class="btn-action" title="Pegar" aria-label="Pegar en decimal" onclick="pasteToInput('base-dec', 'dec')"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></button>
+                <button class="btn-action" title="Copiar" aria-label="Copiar decimal" onclick="copyInputValue('base-dec')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
+              </div>
             </div>
-          </div>
-          <div class="base-row-actions">
-            <button class="btn-action" title="Pegar" onclick="pasteToInput('base-dec', 'dec')">📋 Pegar</button>
-            <button class="btn-action" title="Copiar" onclick="copyInputValue('base-dec')">📋 Copiar</button>
           </div>
         </div>
 
         <div class="base-row-container">
           <div class="base-row-main table-row">
-            <div class="table-cell-label blue">Binario (2)</div>
+            <div class="table-cell-label blue"><span class="label-stack">Binario<span class="label-sub">base 2</span></span></div>
             <div class="table-cell-input">
               <input type="text" inputmode="none" id="base-bin" placeholder="0" oninput="calcBases('bin')" onclick="setActiveBaseInput('base-bin', 'bin')" readonly>
+              <div class="base-row-actions">
+                <button class="btn-action" title="Pegar" aria-label="Pegar en binario" onclick="pasteToInput('base-bin', 'bin')"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></button>
+                <button class="btn-action" title="Copiar" aria-label="Copiar binario" onclick="copyInputValue('base-bin')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
+              </div>
             </div>
-          </div>
-          <div class="base-row-actions">
-            <button class="btn-action" title="Pegar" onclick="pasteToInput('base-bin', 'bin')">📋 Pegar</button>
-            <button class="btn-action" title="Copiar" onclick="copyInputValue('base-bin')">📋 Copiar</button>
           </div>
         </div>
 
         <div class="base-row-container">
           <div class="base-row-main table-row">
-            <div class="table-cell-label accent">Octal (8)</div>
+            <div class="table-cell-label accent"><span class="label-stack">Octal<span class="label-sub">base 8</span></span></div>
             <div class="table-cell-input">
               <input type="text" inputmode="none" id="base-oct" placeholder="0" oninput="calcBases('oct')" onclick="setActiveBaseInput('base-oct', 'oct')" readonly>
+              <div class="base-row-actions">
+                <button class="btn-action" title="Pegar" aria-label="Pegar en octal" onclick="pasteToInput('base-oct', 'oct')"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></button>
+                <button class="btn-action" title="Copiar" aria-label="Copiar octal" onclick="copyInputValue('base-oct')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
+              </div>
             </div>
-          </div>
-          <div class="base-row-actions">
-            <button class="btn-action" title="Pegar" onclick="pasteToInput('base-oct', 'oct')">📋 Pegar</button>
-            <button class="btn-action" title="Copiar" onclick="copyInputValue('base-oct')">📋 Copiar</button>
           </div>
         </div>
 
         <div class="base-row-container">
           <div class="base-row-main table-row">
-            <div class="table-cell-label strong">Hex (16)</div>
+            <div class="table-cell-label violet"><span class="label-stack">Hex<span class="label-sub">base 16</span></span></div>
             <div class="table-cell-input">
               <input type="text" inputmode="none" id="base-hex" placeholder="0" oninput="calcBases('hex')" onclick="setActiveBaseInput('base-hex', 'hex')" readonly>
+              <div class="base-row-actions">
+                <button class="btn-action" title="Pegar" aria-label="Pegar en hexadecimal" onclick="pasteToInput('base-hex', 'hex')"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></button>
+                <button class="btn-action" title="Copiar" aria-label="Copiar hexadecimal" onclick="copyInputValue('base-hex')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>
+              </div>
             </div>
-          </div>
-          <div class="base-row-actions">
-            <button class="btn-action" title="Pegar" onclick="pasteToInput('base-hex', 'hex')">📋 Pegar</button>
-            <button class="btn-action" title="Copiar" onclick="copyInputValue('base-hex')">📋 Copiar</button>
           </div>
         </div>
       </div>
@@ -1225,40 +1410,40 @@
         <button class="v-key" data-val="7" onclick="vKey('7')">7</button>
         <button class="v-key" data-val="8" onclick="vKey('8')">8</button>
         <button class="v-key" data-val="9" onclick="vKey('9')">9</button>
-        <button class="v-key op" data-val="back" onclick="vKey('back')">⌫</button>
+        <button class="v-key fn" data-val="back" aria-label="Borrar" onclick="vKey('back')"><svg class="key-icon" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg></button>
 
         <button class="v-key" data-val="4" onclick="vKey('4')">4</button>
         <button class="v-key" data-val="5" onclick="vKey('5')">5</button>
         <button class="v-key" data-val="6" onclick="vKey('6')">6</button>
-        <button class="v-key op" data-val="A" onclick="vKey('A')">A</button>
+        <button class="v-key op hex" data-val="A" onclick="vKey('A')">A</button>
 
         <button class="v-key" data-val="1" onclick="vKey('1')">1</button>
         <button class="v-key" data-val="2" onclick="vKey('2')">2</button>
         <button class="v-key" data-val="3" onclick="vKey('3')">3</button>
-        <button class="v-key op" data-val="B" onclick="vKey('B')">B</button>
+        <button class="v-key op hex" data-val="B" onclick="vKey('B')">B</button>
 
         <button class="v-key" data-val="0" onclick="vKey('0')">0</button>
-        <button class="v-key op" data-val="." onclick="vKey('.')">.</button>
-        <button class="v-key op" data-val="," onclick="vKey(',')">,</button>
-        <button class="v-key op" data-val="C" onclick="vKey('C')">C</button>
+        <button class="v-key fn" data-val="." onclick="vKey('.')">.</button>
+        <button class="v-key fn" data-val="," onclick="vKey(',')">,</button>
+        <button class="v-key op hex" data-val="C" onclick="vKey('C')">C</button>
 
-        <button class="v-key op" data-val="D" onclick="vKey('D')">D</button>
-        <button class="v-key op" data-val="E" onclick="vKey('E')">E</button>
-        <button class="v-key op" data-val="F" onclick="vKey('F')">F</button>
-        <button class="v-key op" data-val="ce" onclick="clearBases()">CE</button>
+        <button class="v-key op hex" data-val="D" onclick="vKey('D')">D</button>
+        <button class="v-key op hex" data-val="E" onclick="vKey('E')">E</button>
+        <button class="v-key op hex" data-val="F" onclick="vKey('F')">F</button>
+        <button class="v-key clear" data-val="ce" onclick="clearBases()">CE</button>
       </div>
     </div>
 
-    <!-- TAB CONVERSOR DE DATOS / ALMACENAMIENTO -->
+    <!-- CONVERSOR DE DATOS -->
     <div id="tab-data" class="tab-panel">
-      <div class="panel-title">Conversor de Datos</div>
+      <div class="panel-title">Conversor de datos <span class="panel-note">1 KB = 1024 B</span></div>
 
       <div class="calc-table-layout">
         <div class="table-row">
-          <div class="table-cell-label green">Valor de Origen</div>
+          <div class="table-cell-label green">Origen</div>
           <div class="table-cell-input">
             <input type="text" inputmode="none" id="data-val-1" placeholder="0" oninput="calcData()" onclick="setActiveDataInput('data-val-1', 'src')" readonly>
-            <select id="data-unit-1" onchange="calcData()" style="margin-left: 4px;">
+            <select id="data-unit-1" onchange="calcData()">
               <option value="bit">bit</option>
               <option value="byte" selected>Byte</option>
               <option value="KB">KB</option>
@@ -1270,10 +1455,10 @@
           </div>
         </div>
         <div class="table-row">
-          <div class="table-cell-label blue">Valor de Destino</div>
+          <div class="table-cell-label blue">Destino</div>
           <div class="table-cell-input">
             <input type="text" inputmode="none" id="data-val-2" placeholder="0" oninput="calcData()" onclick="setActiveDataInput('data-val-2', 'dst')" readonly>
-            <select id="data-unit-2" onchange="calcData()" style="margin-left: 4px;">
+            <select id="data-unit-2" onchange="calcData()">
               <option value="bit">bit</option>
               <option value="byte">Byte</option>
               <option value="KB" selected>KB</option>
@@ -1287,28 +1472,28 @@
       </div>
 
       <div class="result-box-compact">
-        <div class="text" id="data-result-text">Resultado = 0 Bytes</div>
-        <button class="btn-copy" onclick="copyText('data-result-text')">Copiar</button>
+        <div class="result-main">
+          <div class="result-label">Resultado</div>
+          <div class="text" id="data-result-text">0 KB</div>
+        </div>
+        <button class="btn-copy" onclick="copyText('data-result-text')"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</button>
       </div>
 
       <div class="virtual-keypad-compact">
         <button class="v-key" onclick="vKey('7')">7</button>
         <button class="v-key" onclick="vKey('8')">8</button>
         <button class="v-key" onclick="vKey('9')">9</button>
-        <button class="v-key op" onclick="vKey('back')">⌫</button>
-
+        <button class="v-key fn" aria-label="Borrar" onclick="vKey('back')"><svg class="key-icon" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 9-5 6M11 9l5 6"/></svg></button>
         <button class="v-key" onclick="vKey('4')">4</button>
         <button class="v-key" onclick="vKey('5')">5</button>
         <button class="v-key" onclick="vKey('6')">6</button>
-        <button class="v-key op" onclick="vKey('.')">.</button>
-
+        <button class="v-key fn" onclick="vKey('.')">.</button>
         <button class="v-key" onclick="vKey('1')">1</button>
         <button class="v-key" onclick="vKey('2')">2</button>
         <button class="v-key" onclick="vKey('3')">3</button>
-        <button class="v-key op" onclick="vKey(',')">,</button>
-
+        <button class="v-key fn" onclick="vKey(',')">,</button>
         <button class="v-key" style="grid-column: span 2;" onclick="vKey('0')">0</button>
-        <button class="v-key op" style="grid-column: span 2;" onclick="clearData()">CE</button>
+        <button class="v-key clear" style="grid-column: span 2;" onclick="clearData()">CE</button>
       </div>
     </div>
   </main>
@@ -1318,7 +1503,7 @@
       e.preventDefault();
     });
 
-    /* ===== Cache de DOM (evita búsquedas repetidas en cada pulsación) ===== */
+    /* ===== Cache de DOM ===== */
     const $ = (id) => document.getElementById(id);
 
     const UI = {
@@ -1355,7 +1540,7 @@
       if (activeInput) activeInput.classList.add('active-input');
     }
 
-    /* Llama directamente al handler inline: evita crear un Event por tecla */
+    /* Llama directo al handler inline: evita crear un Event por tecla */
     function triggerInput(input) {
       const h = input.oninput;
       if (typeof h === 'function') h.call(input);
@@ -1410,7 +1595,7 @@
 
     function fmtDisplay(v) {
       if (v === 'Error') return 'Error';
-      const symbols = { '*': '×', '/': '÷' };
+      const symbols = { '*': '×', '/': '÷', '-': '−' };
       return v.replace(/(\d+(\.\d+)*(\,\d*)?)|([\+\-\*\/\^\(\)])|([a-zA-Z0-9]+)/g, (match, num) => {
         if (num) {
           const parts = num.split(',');
@@ -1479,6 +1664,11 @@
       activePanel = target;
       setActiveInput(null);
 
+      // Si la pestaña quedó fuera de vista en la barra, la trae
+      if (btn && btn.scrollIntoView) {
+        try { btn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+      }
+
       if (tabId === 'tab-standard') {
         fitDisplay();
       } else if (tabId === 'tab-bases') {
@@ -1523,7 +1713,7 @@
     function copyInputValue(inputId) {
       const val = $(inputId).value;
       if (!val) {
-        showToast('Campo vacío', 1400);
+        showToast('El campo está vacío', 1400);
         return;
       }
       copyValue(inputId.startsWith('base-') ? val : val.replace(/\./g, ''));
@@ -1549,7 +1739,7 @@
             }
             input.value = t;
             triggerInput(input);
-            showToast('Pegado con éxito', 1500);
+            showToast('Pegado', 1500);
             return;
           }
         }
@@ -1557,9 +1747,10 @@
       showToast('No se pudo leer el portapapeles', 1800);
     }
 
+    // Toma solo el número del resultado (sin separador de miles ni unidad)
     function numberFromResult(txt) {
-      const m = txt.match(/=\s*(-?[\d.,]+(?:e[+-]?\d+)?)/i);
-      return m ? m[1].replace(/\./g, '') : null;
+      const m = txt.match(/-?\d[\d.]*(?:,\d+)?(?:e[+-]?\d+)?/i);
+      return m ? m[0].replace(/\./g, '') : null;
     }
 
     function copyText(id) {
@@ -1570,15 +1761,15 @@
       copyValue(num !== null ? num : txt);
     }
 
-    // ===== MOTOR DE CÁLCULO =====
+    // ===== Motor de cálculo =====
     let calcExpr = '0';
     let calcIsEvaluated = false;
     let angleMode = 'deg';
     let calcMode = 'standard';
 
-    // Tamaños base del display (rem -> px) para calcular el ajuste sin getComputedStyle
-    const BASE_FONT_STD = 36.8;   // 2.3rem
-    const BASE_FONT_SCI = 22.4;   // 1.4rem
+    // Tamaños base del display (rem -> px) para ajustar sin getComputedStyle
+    const BASE_FONT_STD = 38.4;   // 2.4rem
+    const BASE_FONT_SCI = 27.2;   // 1.7rem
     let displayFitted = false;
 
     function fitDisplay() {
@@ -1589,7 +1780,7 @@
       if (!cw) return;
       const sw = el.scrollWidth;
       if (sw > cw + 1) {
-        const base = calcMode === 'scientific' ? BASE_FONT_SCI : BASE_FONT_STD;
+        const base = parseFloat(getComputedStyle(el).fontSize) || (calcMode === 'scientific' ? BASE_FONT_SCI : BASE_FONT_STD);
         let size = Math.floor(base * cw / sw);
         if (size < 12) size = 12;
         el.style.fontSize = size + 'px';
@@ -1811,23 +2002,21 @@
       UI.panelStd.classList.toggle('sci', sci);
       UI.modeStdBtn.classList.toggle('active', !sci);
       UI.modeSciBtn.classList.toggle('active', sci);
-      UI.modeWord.textContent = sci ? ' Científica' : ' Estándar';
+      UI.modeWord.textContent = sci ? ' científica' : ' estándar';
       displayFitted = false;
       UI.display.style.fontSize = '';
       fitDisplay();
       if (save) { try { localStorage.setItem('calculadora-g_mode', calcMode); } catch (e) {} }
     }
 
-    // ============================================================
-    // ===== TEMA: persistencia robusta por dispositivo =====
-    // ============================================================
-
+    // ===== Tema: persistencia por dispositivo =====
     const THEME_KEY = 'calculadora-g_theme_basica';
     const THEMES = [
-      { id: 'original', label: 'Tema original' },
-      { id: 'pink',     label: 'Tema rosa y negro' },
-      { id: 'cafe',     label: 'Café' },
-      { id: 'peach',    label: 'Tema Peach' }
+      { id: 'original', label: 'Tema original', bar: '#0e0b16' },
+      { id: 'pink',     label: 'Tema rosa y negro', bar: '#10050e' },
+      { id: 'cafe',     label: 'Tema café', bar: '#f4ecdc' },
+      { id: 'peach',    label: 'Tema peach', bar: '#222222' },
+      { id: 'mono',     label: 'Tema grafito y naranja', bar: '#000000' }
     ];
 
     function getSavedThemeIndex() {
@@ -1851,9 +2040,15 @@
       try { localStorage.setItem(THEME_KEY, String(i)); } catch (e) {}
     }
 
+    function syncThemeColor() {
+      const meta = $('meta-theme-color');
+      if (meta) meta.setAttribute('content', THEMES[currentThemeIndex()].bar);
+    }
+
     function applyThemeByIndex(i) {
       const t = THEMES[i] || THEMES[0];
       document.documentElement.setAttribute('data-theme', t.id);
+      syncThemeColor();
     }
 
     function currentThemeIndex() {
@@ -1868,7 +2063,7 @@
       const next = (currentThemeIndex() + 1) % THEMES.length;
       applyThemeByIndex(next);
       saveThemeIndex(next);
-      showToast(THEMES[next].label);
+      showToast(THEMES[next].label, 1800);
     }
 
     function resetTheme() {
@@ -1890,9 +2085,8 @@
       if (idx !== null) applyThemeByIndex(idx);
     });
 
-    // ============================================================
-    // ===== INICIALIZACIÓN =====
-    // ============================================================
+    // ===== Inicialización =====
+    syncThemeColor();
     try {
       const savedMode = localStorage.getItem('calculadora-g_mode');
       setCalcMode(savedMode === 'scientific' ? 'scientific' : 'standard', false);
@@ -1910,16 +2104,17 @@
       });
     }, { passive: true });
 
+    /* Porcentajes */
     function calcP1() {
       const p = parseNum($('p1-percent').value);
       const v = parseNum($('p1-value').value);
       const res = (p / 100) * v;
-      $('p1-result-text').textContent = `Resultado = ${formatEs(res, 4)}`;
+      $('p1-result-text').textContent = formatEs(res, 4);
     }
     function clearP1() {
       $('p1-percent').value = '';
       $('p1-value').value = '';
-      $('p1-result-text').textContent = 'Resultado = 0';
+      $('p1-result-text').textContent = '0';
       setActiveInput($('p1-percent'));
     }
 
@@ -1927,12 +2122,12 @@
       const total = parseNum($('p2-total').value);
       const part = parseNum($('p2-part').value);
       const res = total !== 0 ? (part / total) * 100 : 0;
-      $('p2-result-text').textContent = `Porcentaje = ${formatEs(res, 4)}%`;
+      $('p2-result-text').textContent = `${formatEs(res, 4)}%`;
     }
     function clearP2() {
       $('p2-total').value = '';
       $('p2-part').value = '';
-      $('p2-result-text').textContent = 'Porcentaje = 0%';
+      $('p2-result-text').textContent = '0%';
       setActiveInput($('p2-total'));
     }
 
@@ -1940,12 +2135,12 @@
       const v = parseNum($('p3-value').value);
       const p = parseNum($('p3-percent').value);
       const res = v * (1 + p / 100);
-      $('p3-result-text').textContent = `Resultado = ${formatEs(res, 4)}`;
+      $('p3-result-text').textContent = formatEs(res, 4);
     }
     function clearP3() {
       $('p3-value').value = '';
       $('p3-percent').value = '';
-      $('p3-result-text').textContent = 'Resultado = 0';
+      $('p3-result-text').textContent = '0';
       setActiveInput($('p3-value'));
     }
 
@@ -1953,18 +2148,24 @@
       const v = parseNum($('p4-value').value);
       const p = parseNum($('p4-percent').value);
       const res = v * (1 - p / 100);
-      $('p4-result-text').textContent = `Resultado = ${formatEs(res, 4)}`;
+      $('p4-result-text').textContent = formatEs(res, 4);
     }
     function clearP4() {
       $('p4-value').value = '';
       $('p4-percent').value = '';
-      $('p4-result-text').textContent = 'Resultado = 0';
+      $('p4-result-text').textContent = '0';
       setActiveInput($('p4-value'));
     }
 
+    /* Escalas */
     const UNIT_ABBR = { 'milímetro': 'mm', 'centímetro': 'cm', 'metro': 'm' };
     const UNIT_TO_M = { 'milímetro': 0.001, 'centímetro': 0.01, 'metro': 1 };
+    const SCALE_EMPTY = 'Sin medidas cargadas';
     let scaleMode = 'real';
+
+    function scaleSummary(r1, r2, realVal, uReal, planVal, uPlan) {
+      return `${r1}:${r2} · real ${formatEs(realVal, 4)} ${UNIT_ABBR[uReal]}<br>en escala ${formatEs(planVal, 4)} ${UNIT_ABBR[uPlan]}`;
+    }
 
     function calcScale(mode) {
       if (mode) scaleMode = mode; else mode = scaleMode;
@@ -1985,8 +2186,8 @@
       if (mode === 'real') {
         if (realValStr === '') {
           planInput.value = '';
-          $('scale-result-text').textContent = `Escala = 0 ${UNIT_ABBR[uPlan]}`;
-          $('scale-log').textContent = '• Ingrese valores.';
+          $('scale-result-text').textContent = `0 ${UNIT_ABBR[uPlan]}`;
+          $('scale-log').textContent = SCALE_EMPTY;
           return;
         }
         const realVal = parseNum(realValStr);
@@ -1994,13 +2195,13 @@
         const planMeters = realMeters / ratio;
         const planVal = planMeters / fPlan;
         planInput.value = numToField(planVal);
-        $('scale-result-text').textContent = `Escala = ${formatEs(planVal, 4)} ${UNIT_ABBR[uPlan]}`;
-        $('scale-log').innerHTML = `• ${r1}:${r2} · Real ${formatEs(realVal, 4)} ${UNIT_ABBR[uReal]}<br>• Escala ${formatEs(planVal, 4)} ${UNIT_ABBR[uPlan]}`;
+        $('scale-result-text').textContent = `${formatEs(planVal, 4)} ${UNIT_ABBR[uPlan]}`;
+        $('scale-log').innerHTML = scaleSummary(r1, r2, realVal, uReal, planVal, uPlan);
       } else {
         if (planValStr === '') {
           realInput.value = '';
-          $('scale-result-text').textContent = `Escala = 0 ${UNIT_ABBR[uPlan]}`;
-          $('scale-log').textContent = '• Ingrese valores.';
+          $('scale-result-text').textContent = `0 ${UNIT_ABBR[uPlan]}`;
+          $('scale-log').textContent = SCALE_EMPTY;
           return;
         }
         const planVal = parseNum(planValStr);
@@ -2008,19 +2209,20 @@
         const realMeters = planMeters * ratio;
         const realVal = realMeters / fReal;
         realInput.value = numToField(realVal);
-        $('scale-result-text').textContent = `Escala = ${formatEs(planVal, 4)} ${UNIT_ABBR[uPlan]}`;
-        $('scale-log').innerHTML = `• ${r1}:${r2} · Real ${formatEs(realVal, 4)} ${UNIT_ABBR[uReal]}<br>• Escala ${formatEs(planVal, 4)} ${UNIT_ABBR[uPlan]}`;
+        $('scale-result-text').textContent = `${formatEs(planVal, 4)} ${UNIT_ABBR[uPlan]}`;
+        $('scale-log').innerHTML = scaleSummary(r1, r2, realVal, uReal, planVal, uPlan);
       }
     }
 
     function clearScale() {
       $('scale-real').value = '';
       $('scale-plan').value = '';
-      $('scale-result-text').textContent = `Escala = 0 cm`;
-      $('scale-log').textContent = '• Ingrese valores.';
+      $('scale-result-text').textContent = '0 cm';
+      $('scale-log').textContent = SCALE_EMPTY;
       setActiveInput($('scale-r1'));
     }
 
+    /* Bases numéricas */
     const BASE_DIGITS = { dec: 10, bin: 2, oct: 8, hex: 16 };
     const BASE_FRAC_MAX = 10;
 
@@ -2072,6 +2274,7 @@
       setActiveBaseInput('base-dec', 'dec');
     }
 
+    /* Conversor de datos (base 1024) */
     const DATA_MULTIPLIERS = {
       'bit': 0.125,
       'byte': 1,
@@ -2081,6 +2284,8 @@
       'TB': 1024 * 1024 * 1024 * 1024,
       'PB': 1024 * 1024 * 1024 * 1024 * 1024
     };
+    const DATA_LABEL = { bit: 'bit', byte: 'Byte' };
+    const dataUnitLabel = (u) => DATA_LABEL[u] || u;
 
     function calcData() {
       const val1Input = UI.data1;
@@ -2093,23 +2298,24 @@
         const bytes = raw * DATA_MULTIPLIERS[unit1];
         const converted = bytes / DATA_MULTIPLIERS[unit2];
         val2Input.value = val1Input.value === '' ? '' : numToField(converted, 6);
-        UI.dataResult.textContent = `Resultado = ${formatEs(converted, 4)} ${unit2}`;
+        UI.dataResult.textContent = `${formatEs(converted, 4)} ${dataUnitLabel(unit2)}`;
       } else {
         const raw = parseNum(val2Input.value);
         const bytes = raw * DATA_MULTIPLIERS[unit2];
         const converted = bytes / DATA_MULTIPLIERS[unit1];
         val1Input.value = val2Input.value === '' ? '' : numToField(converted, 6);
-        UI.dataResult.textContent = `Resultado = ${formatEs(raw, 4)} ${unit2}`;
+        UI.dataResult.textContent = `${formatEs(raw, 4)} ${dataUnitLabel(unit2)}`;
       }
     }
 
     function clearData() {
       UI.data1.value = '';
       UI.data2.value = '';
-      UI.dataResult.textContent = 'Resultado = 0 Bytes';
+      UI.dataResult.textContent = `0 ${dataUnitLabel(UI.dataUnit2.value)}`;
       setActiveDataInput('data-val-1', 'src');
     }
 
+    /* Aviso */
     function showToast(msg, ms = 3600) {
       document.querySelectorAll('.toast').forEach(old => old.remove());
       const t = document.createElement('div');
