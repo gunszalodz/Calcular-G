@@ -966,6 +966,19 @@
     #tab-standard.sci .calc-btn.clear { font-size: .9rem !important; }
     #tab-standard.sci .key-icon { width: 18px; height: 18px; }
 
+    /* Modo estándar: la pantalla toma el espacio libre y el teclado
+       queda abajo con teclas de alto fijo (no se estiran) */
+    #tab-standard:not(.sci) .calc-display {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 96px;
+    }
+    #tab-standard:not(.sci) .calc-body { flex: 0 0 auto; }
+    #tab-standard:not(.sci) .calc-grid {
+      flex: none;
+      grid-template-rows: repeat(6, clamp(44px, 8.2dvh, 66px));
+    }
+
     @media (max-width: 420px) {
       .mode-word { display: none; }
     }
