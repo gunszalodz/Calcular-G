@@ -240,16 +240,18 @@
     }
     #theme-btn:active { background: var(--press); }
     #sep-btn {
+      width: 36px;
       height: 36px;
-      min-width: 44px;
-      padding: 0 6px;
       border-radius: 8px;
+      display: grid;
+      place-items: center;
       color: var(--muted);
-      font-size: .82rem;
+      font-size: .9rem;
       font-weight: 600;
-      letter-spacing: .02em;
+      letter-spacing: .01em;
       flex-shrink: 0;
     }
+    #sep-btn b { color: var(--accent); font-weight: 800; }
     #sep-btn:active { background: var(--press); }
 
     /* ===== Pestañas de herramienta (subrayadas) ===== */
@@ -657,7 +659,7 @@
       header { gap: 4px; padding-left: 14px; padding-right: 10px; }
       .tab, #theme-btn { width: 32px; }
       .tabbar { padding-right: 3px; margin-right: 0; gap: 0; }
-      #sep-btn { min-width: 0; padding: 0 3px; font-size: .74rem; }
+      #sep-btn { width: 32px; font-size: .82rem; }
       header h1 { font-size: 1.2rem; }
     }
 
@@ -688,7 +690,7 @@
         <span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg></span><span class="t-label">Convertir</span>
       </button>
     </nav>
-    <button id="sep-btn" title="Separador de miles" aria-label="Separador de miles: con punto" onclick="toggleThousands()">1.000</button>
+    <button id="sep-btn" title="Separador de miles" aria-label="Separador de miles: con punto" onclick="toggleThousands()"><span><b>.</b>000</span></button>
     <button id="theme-btn" title="Cambiar tema" aria-label="Cambiar tema" onclick="toggleTheme()"><svg class="i" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></button>
   </header>
 
@@ -1911,7 +1913,7 @@
        ========================================================= */
     function syncThousandsButton() {
       const b = $('sep-btn');
-      b.textContent = useThousands ? '1.000' : '1000';
+      b.innerHTML = useThousands ? '<span><b>.</b>000</span>' : '<span>000</span>';
       b.setAttribute('aria-label', 'Separador de miles: ' + (useThousands ? 'con punto' : 'sin separador'));
     }
 
