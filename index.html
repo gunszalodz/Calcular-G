@@ -243,8 +243,8 @@
     /* ===== Pestañas de herramienta (subrayadas) ===== */
     .chips {
       display: flex;
-      gap: 22px;
-      padding: 0 18px;
+      gap: 16px;
+      padding: 0 14px;
       border-bottom: 1px solid var(--line);
       overflow-x: auto;
       scrollbar-width: none;
@@ -257,8 +257,8 @@
       flex-shrink: 0;
       padding: 10px 0 11px;
       color: var(--muted);
-      font-size: 1.02rem;
-      font-weight: 500;
+      font-size: 1.1rem;
+      font-weight: 600;
       white-space: nowrap;
     }
     .chip.active { color: var(--text); }
@@ -353,15 +353,16 @@
     .f-label {
       flex: 1;
       min-width: 0;
-      font-size: 1.05rem;
+      font-size: 1.15rem;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--text);
+      opacity: .78;
       display: flex;
       flex-direction: column;
       line-height: 1.2;
     }
-    .f-label small { font-size: .86rem; font-weight: 400; opacity: .75; }
-    .field.is-active .f-label { color: var(--text); }
+    .f-label small { font-size: .9rem; font-weight: 400; opacity: .75; }
+    .field.is-active .f-label { color: var(--text); opacity: 1; }
 
     .f-value {
       flex: 0 1 62%;
@@ -425,6 +426,7 @@
     /* Bases */
     #view-bases .field { min-height: 54px; }
     #view-bases .f-label { flex: 0 0 auto; white-space: nowrap; }
+    #view-bases .f-label small { color: var(--muted); }
     #view-bases .f-value { flex: 1 1 auto; }
     #view-bases .f-value input { font-size: 1.45rem; }
 
@@ -603,6 +605,7 @@
       header { padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: 2px; }
       header h1 { font-size: 1.2rem; }
       .chip { padding: 8px 0 9px; }
+      .chips { gap: 13px; }
       .sci-grid .k.sci { font-size: 1rem; }
       .field { min-height: 50px; }
       #view-bases .field { min-height: 46px; }
@@ -614,6 +617,11 @@
       .sci-grid { grid-auto-rows: clamp(28px, 4.4dvh, 40px); }
       .is-sci #calc-grid { grid-auto-rows: clamp(34px, 5.6dvh, 50px); }
       .is-sci .calc-main-value { font-size: 2rem; }
+    }
+
+    @media (max-width: 380px) {
+      .chip { font-size: 1.04rem; }
+      .chips { gap: 13px; }
     }
 
     @media (hover: hover) {
