@@ -1,53 +1,69 @@
 /* Service worker de la Calcular-G
-   - Con internet: siempre busca primero la versión nueva de la página (así las actualizaciones llegan solas).
-   - Sin internet: usa la copia guardada en el celular.
+   - Abre al instante con la copia guardada en el celular (con o sin internet).
+   - Si hay internet, en segundo plano baja la versión nueva: se ve la próxima vez que se abra.
    - Tipografías e ícono: se guardan la primera vez y después se usan desde el celular.
-   Si algún día cambiás icon.png o manifest.json, subí el número de VERSION para que se vuelvan a descargar. */
+   Si cambiás icon.png o manifest.json, subí el número de VERSION para que se vuelvan a descargar. */
 
-const VERSION = 'v1';
-const CACHE_APP = 'calcular-g-app-' + VERSION;
-const CACHE_FONTS = 'calcular-g-fonts';
+const VERSION = 'v2';
+// Prefijo propio de esta app: si otra app del mismo sitio usa un service worker parecido,
+// así no se pisan ni se borran las copias guardadas entre ellas.
+const PREFIX = 'calcular-g-pro-';
+const CACHE_APP = PREFIX + 'app-' + VERSION;
+const CACHE_FONTS = PREFIX + 'fonts';
 
 const APP_FILES = ['./', './index.html', './manifest.json', './icon.png', './icon-maskable.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_APP)
-      .then(cache => cache.addAll(APP_FILES))
+      .then(cache => cache.addAll(APP_FILES.map(f => new Request(f, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys.filter(k => k.startsWith('calcular-g-app-') && k !== CACHE_APP).map(k => caches.delete(k))
-      ))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    for (const k of keys) {
+      // Versiones viejas de esta misma app
+      if (k.startsWith(PREFIX + 'app-') && k !== CACHE_APP) {
+        await caches.delete(k);
+      }
+      // Copias de la versión anterior (nombre sin prefijo propio): solo se borran
+      // los archivos de esta app, por si otra app del mismo sitio usa ese nombre
+      if (k.startsWith('calcular-g-app-') || k === 'calcular-g-fonts') {
+        const old = await caches.open(k);
+        const reqs = await old.keys();
+        await Promise.all(reqs
+          .filter(r => k === 'calcular-g-fonts' || r.url.startsWith(self.registration.scope))
+          .map(r => old.delete(r)));
+      }
+    }
+    await self.clients.claim();
+  })());
 });
 
-// Red primero (con límite de espera), copia guardada si no hay conexión
-async function networkFirst(request, cacheKey) {
-  const cache = await caches.open(CACHE_APP);
-  try {
-    const response = await Promise.race([
-      fetch(request, { cache: 'no-cache' }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
-    ]);
-    if (response && response.ok) cache.put(cacheKey || request, response.clone());
-    return response;
-  } catch (e) {
-    const cached = await cache.match(cacheKey || request, { ignoreSearch: true });
-    if (cached) return cached;
-    const fallback = await cache.match('./index.html');
-    if (fallback) return fallback;
-    throw e;
-  }
+// Copia guardada al instante; en paralelo se actualiza para la próxima vez
+async function staleWhileRevalidate(request, cacheName, cacheKey) {
+  const cache = await caches.open(cacheName);
+  const key = cacheKey || request;
+  const cached = await cache.match(key, { ignoreSearch: true });
+  const network = fetch(request, { cache: 'no-cache' })
+    .then(response => {
+      if (response && response.ok) cache.put(key, response.clone());
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) return cached;
+  const fresh = await network;
+  if (fresh) return fresh;
+  const fallback = await cache.match('./index.html');
+  if (fallback) return fallback;
+  return Response.error();
 }
 
-// Copia guardada primero; si no está, se descarga y se guarda
+// Copia guardada primero; si no está, se descarga y se guarda (para lo que no cambia)
 async function cacheFirst(request, cacheName) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
@@ -57,19 +73,6 @@ async function cacheFirst(request, cacheName) {
   return response;
 }
 
-// Usa la copia guardada al instante y la actualiza en segundo plano
-async function staleWhileRevalidate(request, cacheName) {
-  const cache = await caches.open(cacheName);
-  const cached = await cache.match(request);
-  const network = fetch(request)
-    .then(response => {
-      if (response && response.ok) cache.put(request, response.clone());
-      return response;
-    })
-    .catch(() => cached);
-  return cached || network;
-}
-
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -77,13 +80,13 @@ self.addEventListener('fetch', event => {
 
   // Página principal
   if (req.mode === 'navigate') {
-    event.respondWith(networkFirst(req, './index.html'));
+    event.respondWith(staleWhileRevalidate(req, CACHE_APP, './index.html'));
     return;
   }
 
-  // Archivos propios de la app (ícono, manifiesto, este mismo sitio)
+  // Archivos propios de la app (ícono, manifiesto)
   if (url.origin === self.location.origin) {
-    event.respondWith(networkFirst(req));
+    event.respondWith(staleWhileRevalidate(req, CACHE_APP));
     return;
   }
 
