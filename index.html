@@ -239,6 +239,18 @@
       flex-shrink: 0;
     }
     #theme-btn:active { background: var(--press); }
+    #sep-btn {
+      height: 36px;
+      min-width: 44px;
+      padding: 0 6px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+      flex-shrink: 0;
+    }
+    #sep-btn:active { background: var(--press); }
 
     /* ===== Pestañas de herramienta (subrayadas) ===== */
     .chips {
@@ -490,6 +502,27 @@
     }
     .r-copy svg.i { width: 15px; height: 15px; }
 
+    /* Escala: cuenta paso a paso arriba del número y equivalencias debajo */
+    #view-scale .r-label { grid-column: 1; grid-row: 1; }
+    #view-scale .r-formula {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      max-width: none;
+      white-space: pre-line;
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+    #view-scale .r-value { grid-row: 3; }
+    #view-scale .r-copy { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; }
+    .r-equiv {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      text-align: right;
+      font-size: .95rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
     /* ===== Teclados ===== */
     .pad { flex-shrink: 0; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
     .pad[hidden] { display: none; }
@@ -619,6 +652,15 @@
       .is-sci .calc-main-value { font-size: 2rem; }
     }
 
+    /* Celulares angostos: más lugar para el título */
+    @media (max-width: 400px) {
+      header { gap: 4px; padding-left: 14px; padding-right: 10px; }
+      .tab, #theme-btn { width: 32px; }
+      .tabbar { padding-right: 3px; margin-right: 0; gap: 0; }
+      #sep-btn { min-width: 0; padding: 0 3px; font-size: .74rem; }
+      header h1 { font-size: 1.2rem; }
+    }
+
     @media (max-width: 380px) {
       .chip { font-size: 1.04rem; }
       .chips { gap: 13px; }
@@ -646,6 +688,7 @@
         <span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg></span><span class="t-label">Convertir</span>
       </button>
     </nav>
+    <button id="sep-btn" title="Separador de miles" aria-label="Separador de miles: con punto" onclick="toggleThousands()">1.000</button>
     <button id="theme-btn" title="Cambiar tema" aria-label="Cambiar tema" onclick="toggleTheme()"><svg class="i" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></button>
   </header>
 
@@ -772,6 +815,7 @@
         <span class="r-label">Medida en escala</span><span></span>
         <span class="r-formula" id="scale-log">Sin medidas cargadas</span>
         <span class="r-value" id="scale-result-text">0 cm</span>
+        <span class="r-equiv" id="scale-equiv"></span>
         <span class="r-copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</span>
       </button>
     </section>
@@ -1100,15 +1144,16 @@
       }
     }
 
+    // Separador de miles en pantalla (preferencia de cada celular; por defecto, con punto)
+    let useThousands = true;
+    try { useThousands = localStorage.getItem('calculadora-g_miles') !== 'no'; } catch (e) {}
+
     function groupDigits(s) {
       if (!s) return '';
       const sepIdx = s.indexOf(',');
-      if (sepIdx < 0) {
-        const cleanStr = s.replace(/\./g, '');
-        return cleanStr.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-      }
-      const ip = s.slice(0, sepIdx).replace(/\./g, '');
-      const rest = s.slice(sepIdx);
+      const ip = (sepIdx < 0 ? s : s.slice(0, sepIdx)).replace(/\./g, '');
+      const rest = sepIdx < 0 ? '' : s.slice(sepIdx);
+      if (!useThousands) return ip + rest;
       return ip.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + rest;
     }
 
@@ -1125,7 +1170,8 @@
       return v.replace(/(\d+(\.\d+)*(\,\d*)?)|([\+\-\*\/\^\(\)])|([a-zA-Z0-9]+)/g, (match, num) => {
         if (num) {
           const parts = num.split(',');
-          const intPart = parts[0].replace(/\./g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+          const digits = parts[0].replace(/\./g, '');
+          const intPart = useThousands ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : digits;
           return parts.length > 1 ? intPart + ',' + parts[1] : intPart;
         }
         return symbols[match] || match;
@@ -1657,8 +1703,37 @@
     const SCALE_EMPTY = 'Sin medidas cargadas';
     let scaleMode = 'real';
 
-    function scaleSummary(r1, r2, realVal, uReal) {
-      return `Escala ${formatEs(r1, 4)}:${formatEs(r2, 4)} · real ${formatEs(realVal, 4)} ${UNIT_ABBR[uReal]}`;
+    const UNITS = ['milímetro', 'centímetro', 'metro'];
+
+    // Cuenta paso a paso, igual que en las calculadoras de escala de arquitectura:
+    //   663 × 1 ÷ 2 = 331,5 m
+    //   331,5 m = 331,5 × 1000 = 331500 mm
+    function scaleSteps(mode, r1, r2, realVal, uReal, planVal, uPlan) {
+      const f = n => formatEs(n, 4);
+      // Línea 1: la cuenta de la escala, en la unidad del dato cargado
+      const fromVal = mode === 'real' ? realVal : planVal;
+      const fromU = mode === 'real' ? uReal : uPlan;
+      const toVal = mode === 'real' ? planVal : realVal;
+      const toU = mode === 'real' ? uPlan : uReal;
+      const mid = mode === 'real' ? realVal * r1 / r2 : planVal * r2 / r1;
+      const line1 = mode === 'real'
+        ? `${f(fromVal)} × ${f(r1)} ÷ ${f(r2)} = ${f(mid)} ${UNIT_ABBR[fromU]}`
+        : `${f(fromVal)} × ${f(r2)} ÷ ${f(r1)} = ${f(mid)} ${UNIT_ABBR[fromU]}`;
+      if (fromU === toU) return line1;
+
+      // Línea 2: el cambio de unidad con su factor (× 1000, ÷ 100, etc.)
+      const ratio = UNIT_TO_M[fromU] / UNIT_TO_M[toU];
+      const factor = ratio >= 1 ? `× ${Math.round(ratio)}` : `÷ ${Math.round(1 / ratio)}`;
+      const line2 = `${f(mid)} ${UNIT_ABBR[fromU]} = ${f(mid)} ${factor} = ${f(toVal)} ${UNIT_ABBR[toU]}`;
+      return line1 + '\n' + line2;
+    }
+
+    // La medida en escala expresada en las otras dos unidades
+    function scaleEquivalents(planVal, uPlan) {
+      const meters = planVal * UNIT_TO_M[uPlan];
+      return '= ' + UNITS.filter(u => u !== uPlan)
+        .map(u => `${formatEs(meters / UNIT_TO_M[u], 4)} ${UNIT_ABBR[u]}`)
+        .join(' = ');
     }
 
     function calcScale(mode) {
@@ -1682,25 +1757,29 @@
           planInput.value = '';
           $('scale-result-text').textContent = `0 ${UNIT_ABBR[uPlan]}`;
           $('scale-log').textContent = SCALE_EMPTY;
+          $('scale-equiv').textContent = '';
           return;
         }
         const realVal = parseNum(realValStr);
         const planVal = (realVal * fReal / ratio) / fPlan;
         planInput.value = numToField(planVal);
         $('scale-result-text').textContent = `${formatEs(planVal, 4)} ${UNIT_ABBR[uPlan]}`;
-        $('scale-log').textContent = scaleSummary(r1, r2, realVal, uReal);
+        $('scale-log').textContent = scaleSteps('real', r1, r2, realVal, uReal, planVal, uPlan);
+        $('scale-equiv').textContent = scaleEquivalents(planVal, uPlan);
       } else {
         if (planValStr === '') {
           realInput.value = '';
           $('scale-result-text').textContent = `0 ${UNIT_ABBR[uPlan]}`;
           $('scale-log').textContent = SCALE_EMPTY;
+          $('scale-equiv').textContent = '';
           return;
         }
         const planVal = parseNum(planValStr);
         const realVal = (planVal * fPlan * ratio) / fReal;
         realInput.value = numToField(realVal);
         $('scale-result-text').textContent = `${formatEs(planVal, 4)} ${UNIT_ABBR[uPlan]}`;
-        $('scale-log').textContent = scaleSummary(r1, r2, realVal, uReal);
+        $('scale-log').textContent = scaleSteps('plan', r1, r2, realVal, uReal, planVal, uPlan);
+        $('scale-equiv').textContent = scaleEquivalents(planVal, uPlan);
       }
     }
 
@@ -1709,6 +1788,7 @@
       $('scale-plan').value = '';
       $('scale-result-text').textContent = '0 cm';
       $('scale-log').textContent = SCALE_EMPTY;
+      $('scale-equiv').textContent = '';
       setActiveInput($('scale-r1'));
     }
 
@@ -1827,9 +1907,40 @@
     }
 
     /* =========================================================
+       Separador de miles
+       ========================================================= */
+    function syncThousandsButton() {
+      const b = $('sep-btn');
+      b.textContent = useThousands ? '1.000' : '1000';
+      b.setAttribute('aria-label', 'Separador de miles: ' + (useThousands ? 'con punto' : 'sin separador'));
+    }
+
+    function toggleThousands() {
+      useThousands = !useThousands;
+      try { localStorage.setItem('calculadora-g_miles', useThousands ? 'si' : 'no'); } catch (e) {}
+      syncThousandsButton();
+
+      // Vuelve a escribir los campos (no los de bases) y recalcula lo que ya estaba cargado
+      document.querySelectorAll('.view input').forEach(inp => {
+        if (!inp.id.startsWith('base-') && inp.value) inp.value = groupDigits(inp.value);
+      });
+      calcP1(); calcP2(); calcP3(); calcP4();
+      if ($('scale-real').value || $('scale-plan').value) calcScale();
+      if (UI.data1.value || UI.data2.value) calcData();
+      if (!$('p1-percent').value && !$('p1-value').value) $('p1-formula').textContent = '';
+      if (!$('p2-total').value && !$('p2-part').value) $('p2-formula').textContent = '';
+      if (!$('p3-value').value && !$('p3-percent').value) $('p3-formula').textContent = '';
+      if (!$('p4-value').value && !$('p4-percent').value) $('p4-formula').textContent = '';
+      updateCalcDisplay();
+
+      showToast(useThousands ? 'Miles con punto: 1.000' : 'Miles sin separador: 1000', 1800);
+    }
+
+    /* =========================================================
        Inicio
        ========================================================= */
     syncThemeColor();
+    syncThousandsButton();
     try {
       const savedMode = localStorage.getItem('calculadora-g_mode');
       setCalcMode(savedMode === 'scientific' ? 'scientific' : 'standard', false);
