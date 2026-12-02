@@ -460,9 +460,9 @@
       margin-top: auto;
       width: 100%;
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: auto 1fr;
       align-items: end;
-      gap: 2px 10px;
+      gap: 2px 12px;
       text-align: left;
       padding: 14px 2px 4px;
       border-top: 2px solid var(--text);
@@ -470,7 +470,7 @@
     }
     .result:active .r-value { opacity: .7; }
 
-    .r-label { font-size: 1.05rem; font-weight: 600; grid-column: 1; }
+    .r-label { grid-column: 1; grid-row: 1; font-size: 1.05rem; font-weight: 600; white-space: nowrap; }
     .r-formula {
       grid-column: 2;
       grid-row: 1;
@@ -480,11 +480,13 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 60vw;
+      min-width: 0;
     }
     .result > span:nth-child(2) { display: none; }
     .r-value {
       grid-column: 1 / -1;
+      grid-row: 2;
+      padding-left: 40px;
       text-align: right;
       font-size: 2.6rem;
       font-weight: 500;
@@ -495,27 +497,30 @@
       text-overflow: ellipsis;
       min-width: 0;
     }
+    /* Copiar: solo el ícono, a la izquierda del número */
     .r-copy {
-      grid-column: 1 / -1;
-      justify-self: end;
-      display: flex; align-items: center; gap: 5px;
-      font-size: .88rem;
+      grid-column: 1;
+      grid-row: 2;
+      justify-self: start;
+      align-self: end;
+      margin-bottom: 6px;
+      width: 30px; height: 30px;
+      display: grid; place-items: center;
       color: var(--muted);
     }
-    .r-copy svg.i { width: 15px; height: 15px; }
+    .r-copy svg.i { width: 20px; height: 20px; }
 
-    /* Escala: cuenta paso a paso arriba del número y equivalencias debajo */
-    #view-scale .r-label { grid-column: 1; grid-row: 1; }
-    #view-scale .r-formula {
+    /* Escala y Divisas: cuenta arriba del número y una línea extra debajo */
+    #view-scale .r-label, #view-fx .r-label { grid-column: 1 / -1; grid-row: 1; }
+    #view-scale .r-formula, #view-fx .r-formula {
       grid-column: 1 / -1;
       grid-row: 2;
-      max-width: none;
       white-space: pre-line;
       line-height: 1.35;
       margin-top: 2px;
     }
-    #view-scale .r-value { grid-row: 3; }
-    #view-scale .r-copy { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; }
+    #view-scale .r-value, #view-fx .r-value { grid-row: 3; }
+    #view-scale .r-copy, #view-fx .r-copy { grid-row: 3; }
     .r-equiv {
       grid-column: 1 / -1;
       grid-row: 4;
@@ -524,6 +529,35 @@
       color: var(--muted);
       min-height: 1.2em;
     }
+
+    /* Divisas */
+    .fx-row .f-label { flex: 0 0 auto; }
+    .fx-row .f-value { flex: 1 1 auto; }
+    select.fx-select {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 100%;
+      color: var(--text);
+      font-size: 1rem;
+      padding: 7px 26px 7px 10px;
+      text-align: left;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center;
+    }
+    .fx-refresh {
+      width: 34px; height: 34px;
+      border-radius: 6px;
+      display: grid; place-items: center;
+      color: var(--muted);
+      flex-shrink: 0;
+      margin-left: 2px;
+    }
+    .fx-refresh:active { background: var(--press); color: var(--text); }
+    .fx-refresh svg.i { width: 18px; height: 18px; }
+    .fx-refresh.is-loading svg { animation: fx-spin .9s linear infinite; }
+    @keyframes fx-spin { to { transform: rotate(360deg); } }
+    .fx-rate { font-size: 1.55rem; color: var(--text); white-space: nowrap; }
+    .fx-rate small { font-size: .95rem; color: var(--muted); margin-right: 2px; }
+    #fx-status.is-warn { color: var(--accent); }
 
     /* ===== Teclados ===== */
     .pad { flex-shrink: 0; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
@@ -719,7 +753,7 @@
         <span class="r-label">Resultado</span><span></span>
         <span class="r-formula" id="p1-formula"></span>
         <span class="r-value" id="p1-result-text">0</span>
-        <span class="r-copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</span>
+        <span class="r-copy" title="Copiar" aria-label="Copiar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
       </button>
     </section>
 
@@ -738,7 +772,7 @@
         <span class="r-label">Porcentaje</span><span></span>
         <span class="r-formula" id="p2-formula"></span>
         <span class="r-value" id="p2-result-text">0%</span>
-        <span class="r-copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</span>
+        <span class="r-copy" title="Copiar" aria-label="Copiar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
       </button>
     </section>
 
@@ -757,7 +791,7 @@
         <span class="r-label">Valor final</span><span></span>
         <span class="r-formula" id="p3-formula"></span>
         <span class="r-value" id="p3-result-text">0</span>
-        <span class="r-copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</span>
+        <span class="r-copy" title="Copiar" aria-label="Copiar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
       </button>
     </section>
 
@@ -776,7 +810,7 @@
         <span class="r-label">Valor final</span><span></span>
         <span class="r-formula" id="p4-formula"></span>
         <span class="r-value" id="p4-result-text">0</span>
-        <span class="r-copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</span>
+        <span class="r-copy" title="Copiar" aria-label="Copiar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
       </button>
     </section>
 
@@ -818,7 +852,7 @@
         <span class="r-formula" id="scale-log">Sin medidas cargadas</span>
         <span class="r-value" id="scale-result-text">0 cm</span>
         <span class="r-equiv" id="scale-equiv"></span>
-        <span class="r-copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</span>
+        <span class="r-copy" title="Copiar" aria-label="Copiar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
       </button>
     </section>
 
@@ -896,7 +930,43 @@
         <span class="r-label">Resultado</span><span></span>
         <span class="r-formula" id="data-formula"></span>
         <span class="r-value" id="data-result-text">0 KB</span>
-        <span class="r-copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copiar</span>
+        <span class="r-copy" title="Copiar" aria-label="Copiar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
+      </button>
+    </section>
+
+    <!-- DIVISAS -->
+    <section class="view" id="view-fx">
+      <div class="field fx-row">
+        <span class="f-label">Cotización</span>
+        <span class="f-value">
+          <select class="unit fx-select" id="fx-casa" onchange="onFxChange()" onclick="event.stopPropagation()"></select>
+          <button class="fx-refresh" id="fx-refresh" title="Actualizar cotización" aria-label="Actualizar cotización" onclick="event.stopPropagation(); loadFx(true)"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+        </span>
+      </div>
+      <div class="field fx-row">
+        <span class="f-label">Precio</span>
+        <span class="f-value">
+          <span class="fx-rate" id="fx-rate">—</span>
+          <select class="unit" id="fx-side" onchange="onFxChange()" onclick="event.stopPropagation()">
+            <option value="venta">Venta</option>
+            <option value="compra">Compra</option>
+          </select>
+        </span>
+      </div>
+      <div class="field" onclick="setActiveFxInput('fx-foreign', 'foreign')">
+        <span class="f-label" id="fx-foreign-label">Dólares</span>
+        <span class="f-value"><input id="fx-foreign" inputmode="none" placeholder="0" readonly oninput="calcFx()"><span class="f-suffix" id="fx-code">USD</span></span>
+      </div>
+      <div class="field" onclick="setActiveFxInput('fx-ars', 'ars')">
+        <span class="f-label">Pesos</span>
+        <span class="f-value"><input id="fx-ars" inputmode="none" placeholder="0" readonly oninput="calcFx()"><span class="f-suffix">ARS</span></span>
+      </div>
+      <button class="result" onclick="copyText('fx-result-text')">
+        <span class="r-label">Resultado</span><span></span>
+        <span class="r-formula" id="fx-formula"></span>
+        <span class="r-value" id="fx-result-text">0 ARS</span>
+        <span class="r-equiv" id="fx-status"></span>
+        <span class="r-copy" title="Copiar" aria-label="Copiar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></span>
       </button>
     </section>
   </main>
@@ -1020,13 +1090,14 @@
       p4:    { view: 'view-p4',    pad: 'pad-tools', label: 'Descontar',     first: 'p4-value',   clear: () => clearP4() },
       scale: { view: 'view-scale', pad: 'pad-tools', label: 'Escala',        first: 'scale-r1',   clear: () => clearScale() },
       bases: { view: 'view-bases', pad: 'pad-bases', label: 'Bases',         enter: () => setActiveBaseInput('base-dec', 'dec') },
-      data:  { view: 'view-data',  pad: 'pad-tools', label: 'Datos',         enter: () => setActiveDataInput('data-val-1', 'src'), clear: () => clearData() }
+      data:  { view: 'view-data',  pad: 'pad-tools', label: 'Datos',         enter: () => setActiveDataInput('data-val-1', 'src'), clear: () => clearData() },
+      fx:    { view: 'view-fx',    pad: 'pad-tools', label: 'Divisas',       enter: () => enterFx(), clear: () => clearFx() }
     };
 
     const SECTIONS = {
       calc: ['calc'],
       pct:  ['p1', 'p2', 'p3', 'p4'],
-      conv: ['scale', 'bases', 'data']
+      conv: ['scale', 'bases', 'data', 'fx']
     };
 
     const state = { section: 'calc', tool: 'calc', last: { calc: 'calc', pct: 'p1', conv: 'scale' } };
@@ -1076,6 +1147,7 @@
       if (def.enter) def.enter();
       else if (def.first) setActiveInput($(def.first));
       if (tool === 'calc') fitDisplay();
+      else fitResults();
 
       renderChips();
     }
@@ -1304,6 +1376,19 @@
       const m = txt.match(/-?\d[\d.]*(?:,\d+)?(?:e[+-]?\d+)?/i);
       return m ? m[0].replace(/\./g, '') : null;
     }
+
+    // Si un resultado no entra en su lugar, achica la letra en vez de cortarlo
+    function fitResults() {
+      document.querySelectorAll('.view.active .r-value').forEach(el => {
+        el.style.fontSize = '';
+        let size = parseFloat(getComputedStyle(el).fontSize);
+        while (el.scrollWidth > el.clientWidth && size > 14) {
+          size -= 1;
+          el.style.fontSize = size + 'px';
+        }
+      });
+    }
+    new MutationObserver(() => fitResults()).observe(document.querySelector('main'), { subtree: true, childList: true, characterData: true });
 
     function copyText(id) {
       const node = $(id);
@@ -1909,6 +1994,216 @@
     }
 
     /* =========================================================
+       Divisas (cotizaciones del día de DolarApi.com)
+       ========================================================= */
+    const FX_SOURCES = ['https://dolarapi.com/v1/dolares', 'https://dolarapi.com/v1/cotizaciones'];
+    const FX_CACHE_KEY = 'calculadora-g_fx_cache';
+    const FX_PREF_KEY = 'calculadora-g_fx';
+    const FX_MAX_AGE = 10 * 60 * 1000;      // se vuelve a consultar si pasaron 10 minutos
+    const FX_NAMES = {
+      USD: ['Dólares', 'USD'], EUR: ['Euros', 'EUR'], BRL: ['Reales', 'BRL'],
+      CLP: ['Pesos chilenos', 'CLP'], UYU: ['Pesos uruguayos', 'UYU']
+    };
+
+    let fxRates = [];          // [{ key, moneda, casa, nombre, compra, venta, fecha }]
+    let fxSavedAt = 0;         // cuándo se bajaron (ms)
+    let fxState = 'idle';      // idle | loading | ok | offline | error
+    let fxDir = 'foreign';     // campo que escribe el usuario: 'foreign' o 'ars'
+    let fxPref = { key: 'USD-oficial', side: 'venta' };
+    try { Object.assign(fxPref, JSON.parse(localStorage.getItem(FX_PREF_KEY) || '{}')); } catch (e) {}
+    try {
+      const c = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || 'null');
+      if (c && Array.isArray(c.rates)) { fxRates = c.rates; fxSavedAt = c.at || 0; }
+    } catch (e) {}
+
+    function fxLabel(r) {
+      if (r.moneda !== 'USD') return r.nombre || r.moneda;
+      if (r.casa === 'bolsa') return 'Dólar MEP (bolsa)';
+      if (r.casa === 'contadoconliqui') return 'Dólar CCL';
+      return 'Dólar ' + (r.nombre || r.casa).replace(/^Dólar\s+/i, '');
+    }
+
+    function fxCurrent() {
+      return fxRates.find(r => r.key === fxPref.key) || fxRates.find(r => r.key === 'USD-oficial') || fxRates[0] || null;
+    }
+
+    function fxFormatDate(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      const p = n => String(n).padStart(2, '0');
+      return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    async function fxFetchJson(url) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    async function loadFx(force) {
+      if (fxState === 'loading') return;
+      if (!force && fxRates.length && Date.now() - fxSavedAt < FX_MAX_AGE && fxState === 'ok') return;
+      fxState = 'loading';
+      $('fx-refresh').classList.add('is-loading');
+      renderFxStatus();
+
+      const results = await Promise.allSettled(FX_SOURCES.map(fxFetchJson));
+      const rates = [];
+      results.forEach((r, i) => {
+        if (r.status !== 'fulfilled' || !Array.isArray(r.value)) return;
+        r.value.forEach(it => {
+          const moneda = String(it.moneda || '').toUpperCase();
+          if (!FX_NAMES[moneda]) return;
+          if (i === 1 && moneda === 'USD') return;       // el dólar ya viene en la primera lista
+          const num = v => (typeof v === 'number' && isFinite(v) && v > 0) ? v : null;
+          if (num(it.venta) === null && num(it.compra) === null) return;
+          rates.push({
+            key: moneda + '-' + it.casa, moneda, casa: it.casa, nombre: it.nombre,
+            compra: num(it.compra), venta: num(it.venta), fecha: it.fechaActualizacion
+          });
+        });
+      });
+
+      $('fx-refresh').classList.remove('is-loading');
+      if (rates.length) {
+        fxRates = rates;
+        fxSavedAt = Date.now();
+        fxState = 'ok';
+        try { localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ at: fxSavedAt, rates })); } catch (e) {}
+        if (force) showToast('Cotización actualizada', 1500);
+      } else {
+        fxState = fxRates.length ? 'offline' : 'error';
+        if (force) showToast(fxRates.length ? 'Sin conexión: se usa la última cotización guardada' : 'No se pudo obtener la cotización', 2200);
+      }
+      renderFxSelect();
+      calcFx();
+    }
+
+    function renderFxSelect() {
+      const sel = $('fx-casa');
+      sel.innerHTML = '';
+      if (!fxRates.length) {
+        const o = document.createElement('option');
+        o.textContent = fxState === 'loading' ? 'Cargando…' : 'Sin cotizaciones';
+        sel.appendChild(o);
+        sel.disabled = true;
+        return;
+      }
+      sel.disabled = false;
+      const groups = [['Dólar', fxRates.filter(r => r.moneda === 'USD')], ['Otras monedas', fxRates.filter(r => r.moneda !== 'USD')]];
+      groups.forEach(([name, list]) => {
+        if (!list.length) return;
+        const g = document.createElement('optgroup');
+        g.label = name;
+        list.forEach(r => {
+          const o = document.createElement('option');
+          o.value = r.key;
+          o.textContent = fxLabel(r);
+          g.appendChild(o);
+        });
+        sel.appendChild(g);
+      });
+      const cur = fxCurrent();
+      if (cur) sel.value = cur.key;
+    }
+
+    function fxRate() {
+      const r = fxCurrent();
+      if (!r) return { r: null, rate: null };
+      // Si la cotización no tiene compra (por ejemplo, la tarjeta), se usa la venta
+      const compraOpt = $('fx-side').querySelector('option[value="compra"]');
+      compraOpt.disabled = r.compra === null;
+      let side = fxPref.side;
+      if (side === 'compra' && r.compra === null) side = 'venta';
+      if (side === 'venta' && r.venta === null) side = 'compra';
+      $('fx-side').value = side;
+      return { r, side, rate: r[side] };
+    }
+
+    function renderFxStatus() {
+      const el = $('fx-status');
+      const { r, side } = fxRate();
+      el.classList.remove('is-warn');
+      if (fxState === 'loading' && !r) { el.textContent = 'Buscando la cotización del día…'; return; }
+      if (!r) {
+        el.textContent = 'No se pudo obtener la cotización. Revisá la conexión.';
+        el.classList.add('is-warn');
+        return;
+      }
+      const when = fxFormatDate(r.fecha);
+      if (fxState === 'offline' || (fxState !== 'ok' && fxState !== 'loading')) {
+        el.textContent = `Sin conexión · cotización guardada${when ? ' del ' + when : ''}`;
+        el.classList.add('is-warn');
+        return;
+      }
+      el.textContent = `${fxLabel(r)}, ${side}${when ? ' · actualizado ' + when : ''}`;
+    }
+
+    function calcFx() {
+      const { r, rate } = fxRate();
+      const code = r ? FX_NAMES[r.moneda][1] : 'USD';
+      $('fx-foreign-label').textContent = r ? FX_NAMES[r.moneda][0] : 'Dólares';
+      $('fx-code').textContent = code;
+      $('fx-rate').innerHTML = rate ? `<small>$</small>${formatEs(rate, 2)}` : '—';
+      renderFxStatus();
+
+      const fIn = $('fx-foreign'), aIn = $('fx-ars');
+      const f2 = n => formatEs(n, 2);
+      if (!rate) {
+        $('fx-result-text').textContent = '0';
+        $('fx-formula').textContent = '';
+        return;
+      }
+      if (fxDir === 'foreign') {
+        if (fIn.value === '') { aIn.value = ''; $('fx-result-text').textContent = '0 ARS'; $('fx-formula').textContent = ''; return; }
+        const f = parseNum(fIn.value);
+        const ars = f * rate;
+        aIn.value = numToField(ars, 2);
+        $('fx-result-text').textContent = `${f2(ars)} ARS`;
+        $('fx-formula').textContent = `${f2(f)} ${code} × ${f2(rate)} = ${f2(ars)} ARS`;
+      } else {
+        if (aIn.value === '') { fIn.value = ''; $('fx-result-text').textContent = `0 ${code}`; $('fx-formula').textContent = ''; return; }
+        const a = parseNum(aIn.value);
+        const f = a / rate;
+        fIn.value = numToField(f, 2);
+        $('fx-result-text').textContent = `${f2(f)} ${code}`;
+        $('fx-formula').textContent = `${f2(a)} ARS ÷ ${f2(rate)} = ${f2(f)} ${code}`;
+      }
+    }
+
+    function onFxChange() {
+      fxPref = { key: $('fx-casa').value || fxPref.key, side: $('fx-side').value };
+      try { localStorage.setItem(FX_PREF_KEY, JSON.stringify(fxPref)); } catch (e) {}
+      calcFx();
+    }
+
+    function setActiveFxInput(id, dir) {
+      fxDir = dir;
+      setActiveInput($(id));
+    }
+
+    function enterFx() {
+      renderFxSelect();
+      setActiveFxInput(fxDir === 'ars' ? 'fx-ars' : 'fx-foreign', fxDir);
+      calcFx();
+      loadFx(false);
+    }
+
+    function clearFx() {
+      $('fx-foreign').value = '';
+      $('fx-ars').value = '';
+      fxDir = 'foreign';
+      calcFx();
+      setActiveFxInput('fx-foreign', 'foreign');
+    }
+
+    /* =========================================================
        Separador de miles
        ========================================================= */
     function syncThousandsButton() {
@@ -1929,6 +2224,7 @@
       calcP1(); calcP2(); calcP3(); calcP4();
       if ($('scale-real').value || $('scale-plan').value) calcScale();
       if (UI.data1.value || UI.data2.value) calcData();
+      calcFx();
       if (!$('p1-percent').value && !$('p1-value').value) $('p1-formula').textContent = '';
       if (!$('p2-total').value && !$('p2-part').value) $('p2-formula').textContent = '';
       if (!$('p3-value').value && !$('p3-percent').value) $('p3-formula').textContent = '';
@@ -1957,6 +2253,7 @@
       resizeRaf = requestAnimationFrame(function () {
         resizeRaf = 0;
         fitDisplay();
+        fitResults();
       });
     }, { passive: true });
 
