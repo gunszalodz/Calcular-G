@@ -118,24 +118,24 @@
       --press: #dcd6cb;
     }
 
-    /* Arena: gris cálido oscuro, acento durazno */
+    /* Océano: azul petróleo profundo, acento verde agua, borrar en coral
+       (el id "peach" se mantiene para respetar el tema guardado) */
     :root[data-theme="peach"] {
-      --bg: #1c1a18;
-      --line: #322e2a;
-      --text: #f2eee9;
-      --muted: #9e968d;
-      --key: #282522;
+      --bg: #0c2236;
+      --line: #1f3c55;
+      --text: #eaf2f7;
+      --muted: #8ba3b6;
+      --key: rgba(255, 255, 255, .035);
       --key-line: transparent;
-      --key2: #34302c;
-      --key2-fg: #e6ded5;
-      --op: #34302c;
-      --op-fg: #f2a374;
-      --accent: #e8915e;
-      --on-accent: #1c1a18;
-      --result: #f4b48d;
-      --press: #403b36;
+      --key2: rgba(255, 255, 255, .05);
+      --key2-fg: #4fc9b8;
+      --op: rgba(255, 255, 255, .05);
+      --op-fg: #4fc9b8;
+      --accent: #3bb8a7;
+      --on-accent: #ffffff;
+      --result: #6cdccb;
+      --press: rgba(255, 255, 255, .11);
     }
-
     /* Grafito y naranja: tonos más profundos */
     :root[data-theme="mono"] {
       --bg: #000000;
@@ -171,6 +171,172 @@
       --result: #f2874d;
       --press: #3d3832;
     }
+
+    /* =========================================================
+       ESTILO COMÚN A TODOS LOS TEMAS (nacido del tema Océano)
+       Fondo con degradé suave, teclas apenas marcadas, = con brillo,
+       CE/C en un color propio y colores con significado fijo:
+         --c-label   nombres de campos y cuentas
+         --c-active  número que se está escribiendo
+         --c-unit    unidades, monedas, % y selectores
+         --c-equiv   equivalencias y fuente de la cotización
+         --c-warn    avisos
+       Cada tema define sus propios valores para combinar con su paleta.
+       ========================================================= */
+
+    /* Medianoche */
+    :root[data-theme="original"] {
+      --bg-grad: linear-gradient(180deg, #152233 0%, #10171f 40%, #0b1016 100%);
+      --key: rgba(255, 255, 255, .04);
+      --key2: rgba(255, 255, 255, .055);
+      --key2-fg: #6cb4ff;
+      --op: rgba(255, 255, 255, .055);
+      --press: rgba(255, 255, 255, .11);
+      --eq-grad: linear-gradient(160deg, #62aeff 0%, #2f7fe0 100%);
+      --eq-grad-press: linear-gradient(160deg, #5299e8 0%, #276cc2 100%);
+      --eq-shadow: 0 6px 16px rgba(60, 140, 240, .30);
+      --c-clear: #ff7d7d;
+      --c-label: #9db8d8;
+      --c-label-on: #d3e4f7;
+      --c-sub: #7a8ea6;
+      --c-active: #7cc0ff;
+      --c-unit: #f0c27a;
+      --c-equiv: #c4a8f5;
+      --c-warn: #ff7d7d;
+      --result-line: rgba(157, 184, 216, .5);
+    }
+
+    /* Ciruela */
+    :root[data-theme="pink"] {
+      --bg-grad: linear-gradient(180deg, #24182a 0%, #1a131d 40%, #120d14 100%);
+      --key: rgba(255, 235, 250, .04);
+      --key2: rgba(255, 235, 250, .055);
+      --key2-fg: #e48bb3;
+      --op: rgba(255, 235, 250, .055);
+      --press: rgba(255, 235, 250, .11);
+      --eq-grad: linear-gradient(160deg, #ee97bc 0%, #c25f8a 100%);
+      --eq-grad-press: linear-gradient(160deg, #d886a9 0%, #a94f77 100%);
+      --eq-shadow: 0 6px 16px rgba(217, 119, 159, .30);
+      --c-clear: #f6a36b;
+      --c-label: #c9a9dc;
+      --c-label-on: #ead8f4;
+      --c-sub: #9a86a6;
+      --c-active: #f0a3c4;
+      --c-unit: #f0cf8a;
+      --c-equiv: #92d6c6;
+      --c-warn: #ff8f7d;
+      --result-line: rgba(201, 169, 220, .5);
+    }
+
+    /* Papel (claro) */
+    :root[data-theme="cafe"] {
+      --bg-grad: linear-gradient(180deg, #f8f5ef 0%, #f2eee6 45%, #ebe5da 100%);
+      --key: rgba(255, 255, 255, .55);
+      --key-line: rgba(120, 100, 80, .10);
+      --key2: rgba(255, 255, 255, .30);
+      --key2-fg: #c2410c;
+      --op: rgba(255, 255, 255, .30);
+      --press: rgba(120, 100, 80, .12);
+      --eq-grad: linear-gradient(160deg, #e0601f 0%, #b23a0a 100%);
+      --eq-grad-press: linear-gradient(160deg, #c9551b 0%, #993108 100%);
+      --eq-shadow: 0 6px 14px rgba(194, 65, 12, .25);
+      --c-clear: #b91c1c;
+      --c-label: #3f6075;
+      --c-label-on: #1d3a4d;
+      --c-sub: #6f7f88;
+      --c-active: #c2410c;
+      --c-unit: #8a5a00;
+      --c-equiv: #6a47b0;
+      --c-warn: #b91c1c;
+      --result-line: rgba(63, 96, 117, .45);
+    }
+
+    /* Océano */
+    :root[data-theme="peach"] {
+      --bg-grad: linear-gradient(180deg, #14324b 0%, #0f283f 38%, #0b2034 100%);
+      --eq-grad: linear-gradient(160deg, #52cbb9 0%, #2f9f90 100%);
+      --eq-grad-press: linear-gradient(160deg, #47b9a8 0%, #288a7d 100%);
+      --eq-shadow: 0 6px 16px rgba(30, 160, 140, .28);
+      --c-clear: #f2736b;
+      --c-label: #8fc6ea;
+      --c-label-on: #bfe3fb;
+      --c-sub: #7f9db3;
+      --c-active: #6cdccb;
+      --c-unit: #f1c886;
+      --c-equiv: #b8a9f2;
+      --c-warn: #f2736b;
+      --result-line: rgba(143, 198, 234, .55);
+    }
+
+    /* Grafito y naranja: las teclas mantienen su estilo de calculadora de iPhone */
+    :root[data-theme="mono"] {
+      --bg-grad: linear-gradient(180deg, #161616 0%, #070707 40%, #000000 100%);
+      --c-label: #a9c9f2;
+      --c-label-on: #dbe9fb;
+      --c-sub: #8a8a8a;
+      --c-active: #f59e0b;
+      --c-unit: #8fd9c4;
+      --c-equiv: #cdb4ff;
+      --c-warn: #ff6b5b;
+      --result-line: rgba(169, 201, 242, .45);
+    }
+
+    /* Papel oscuro */
+    :root[data-theme="paperdark"] {
+      --bg-grad: linear-gradient(180deg, #25211c 0%, #1b1916 40%, #141210 100%);
+      --key: rgba(255, 240, 220, .04);
+      --key-line: transparent;
+      --key2: rgba(255, 240, 220, .055);
+      --key2-fg: #f2874d;
+      --op: rgba(255, 240, 220, .055);
+      --press: rgba(255, 240, 220, .10);
+      --eq-grad: linear-gradient(160deg, #f39058 0%, #cf5a20 100%);
+      --eq-grad-press: linear-gradient(160deg, #dc7f4a 0%, #b54c18 100%);
+      --eq-shadow: 0 6px 16px rgba(224, 102, 42, .30);
+      --c-clear: #f07b8a;
+      --c-label: #9cc5cb;
+      --c-label-on: #d2ecef;
+      --c-sub: #8f8a80;
+      --c-active: #f2874d;
+      --c-unit: #e8c37a;
+      --c-equiv: #c6a8e8;
+      --c-warn: #ff7d6b;
+      --result-line: rgba(156, 197, 203, .45);
+    }
+
+    /* Reglas comunes */
+    :root[data-theme],
+    :root[data-theme] body { background: var(--bg-grad, var(--bg)) fixed, var(--bg); }
+    :root[data-theme] .k.eq {
+      background: var(--eq-grad, var(--accent));
+      box-shadow: var(--eq-shadow, none);
+    }
+    :root[data-theme] .k.eq:active { background: var(--eq-grad-press, var(--eq-grad, var(--accent))); }
+    :root[data-theme] #calc-grid > .k:nth-child(2),
+    :root[data-theme] #calc-grid > .k:nth-child(3) { color: var(--c-clear, var(--kf, var(--text))); }
+
+    :root[data-theme] .f-label { color: var(--c-label); opacity: 1; }
+    :root[data-theme] .field.is-active .f-label { color: var(--c-label-on); }
+    :root[data-theme] #view-fx .f-label small,
+    :root[data-theme] #view-bases .f-label small { color: var(--c-sub); }
+    :root[data-theme] .f-value input { color: var(--text); }
+    :root[data-theme] .field.is-active .f-value input { color: var(--c-active); }
+    :root[data-theme] select.unit,
+    :root[data-theme] .fx-cur {
+      color: var(--c-unit);
+      border-color: color-mix(in srgb, var(--c-unit) 38%, transparent);
+      background-color: color-mix(in srgb, var(--c-unit) 7%, transparent);
+    }
+    :root[data-theme] .fx-cur::after { border-color: color-mix(in srgb, var(--c-unit) 75%, transparent); }
+    :root[data-theme] select.fx-select,
+    :root[data-theme] .f-suffix,
+    :root[data-theme] .f-ratio > span { color: var(--c-unit); }
+    :root[data-theme] .fx-ref { color: var(--c-equiv); }
+    :root[data-theme] .r-label { color: var(--c-label-on); }
+    :root[data-theme] .r-formula { color: var(--c-label); }
+    :root[data-theme] .r-equiv { color: var(--c-equiv); }
+    :root[data-theme] #fx-status.is-warn { color: var(--c-warn); }
+    :root[data-theme] .result { border-top-color: var(--result-line, var(--text)); }
 
     /* =========================================================
        Base
@@ -1721,7 +1887,7 @@
       { id: 'original', label: 'Tema medianoche', bar: '#0f1216' },
       { id: 'pink',     label: 'Tema ciruela', bar: '#151117' },
       { id: 'cafe',     label: 'Tema papel', bar: '#f3f0ea' },
-      { id: 'peach',    label: 'Tema arena', bar: '#1c1a18' },
+      { id: 'peach',    label: 'Tema océano', bar: '#14324b' },
       { id: 'mono',     label: 'Tema grafito y naranja', bar: '#000000' },
       { id: 'paperdark', label: 'Tema papel oscuro', bar: '#1a1815' }
     ];
