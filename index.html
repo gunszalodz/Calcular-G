@@ -534,32 +534,72 @@
     }
 
     /* Divisas */
-    .fx-row .f-label { flex: 0 0 auto; }
-    .fx-row .f-value { flex: 1 1 auto; }
-    select.fx-select {
-      flex: 1 1 auto;
-      min-width: 0;
-      max-width: 100%;
+    #view-fx .f-label small {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: var(--muted); opacity: 1; margin-top: 1px;
+    }
+    .fx-cur {
+      position: relative;
+      flex-shrink: 0;
+      margin-left: 6px;
+      display: flex; align-items: center; gap: 5px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 5px 8px 5px 9px;
       color: var(--text);
       font-size: 1rem;
-      padding: 7px 26px 7px 10px;
-      text-align: left;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center;
+      font-weight: 600;
+      letter-spacing: .02em;
     }
+    .fx-cur::after {
+      content: ""; width: 7px; height: 7px; margin-top: -4px;
+      border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted);
+      transform: rotate(45deg);
+    }
+    .fx-cur select {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      opacity: 0; cursor: pointer;
+      font-size: 16px;
+    }
+    .fx-cur select option { color: #000; }
+    .fx-quote { min-height: 52px; gap: 8px; cursor: default; }
+    .fx-quote .f-value { flex: 1 1 auto; gap: 6px; }
+    #fx-side { flex-shrink: 0; }
+    #view-fx .field:not(.fx-quote) .f-value { flex-basis: 60%; }
+    .fx-swap {
+      flex-shrink: 0;
+      display: flex; align-items: center; gap: 6px;
+      height: 34px; padding: 0 10px 0 8px;
+      margin-left: -6px;
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 1rem; font-weight: 600;
+    }
+    .fx-swap svg.i { width: 20px; height: 20px; color: var(--accent); }
+    .fx-swap:active { background: var(--press); }
+    select.fx-select {
+      min-width: 0;
+      flex: 0 1 auto;
+      margin-left: 0;
+      color: var(--text);
+      padding: 6px 24px 6px 9px;
+      text-align: left;
+      text-overflow: ellipsis;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center;
+    }
+    .fx-ref { color: var(--muted); font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fx-refresh {
       width: 34px; height: 34px;
       border-radius: 6px;
       display: grid; place-items: center;
       color: var(--muted);
       flex-shrink: 0;
-      margin-left: 2px;
     }
     .fx-refresh:active { background: var(--press); color: var(--text); }
     .fx-refresh svg.i { width: 18px; height: 18px; }
     .fx-refresh.is-loading svg { animation: fx-spin .9s linear infinite; }
     @keyframes fx-spin { to { transform: rotate(360deg); } }
-    .fx-rate { font-size: 1.55rem; color: var(--text); white-space: nowrap; }
-    .fx-rate small { font-size: .95rem; color: var(--muted); margin-right: 2px; }
     #fx-status.is-warn { color: var(--accent); }
 
     /* ===== Teclados ===== */
@@ -630,8 +670,8 @@
       margin-left: auto;
       display: flex;
       gap: 2px;
-      padding-right: 6px;
-      margin-right: 2px;
+      padding-right: 9px;
+      margin-right: 7px;
       border-right: 1px solid var(--line);
       flex-shrink: 0;
     }
@@ -644,6 +684,7 @@
       color: var(--muted);
     }
     .tab .ico { display: grid; place-items: center; }
+    .tab svg.i { width: 23px; height: 23px; stroke-width: 1.7; }
     .tab .t-label {
       position: absolute;
       width: 1px; height: 1px;
@@ -698,7 +739,8 @@
     @media (max-width: 400px) {
       header { gap: 4px; padding-left: 14px; padding-right: 10px; }
       .tab, #theme-btn { width: 32px; }
-      .tabbar { padding-right: 3px; margin-right: 0; gap: 0; }
+      .tabbar { padding-right: 6px; margin-right: 4px; gap: 0; }
+      .tab svg.i { width: 22px; height: 22px; }
       #sep-btn { width: 32px; font-size: .82rem; }
       header h1 { font-size: 1.2rem; }
     }
@@ -942,30 +984,31 @@
 
     <!-- DIVISAS -->
     <section class="view" id="view-fx">
-      <div class="field fx-row">
-        <span class="f-label">Cotización</span>
+      <div class="field" onclick="setActiveFxInput('fx-from', 'from')">
+        <span class="f-label">De<small id="fx-from-name">Dólar estadounidense</small></span>
         <span class="f-value">
-          <select class="unit fx-select" id="fx-casa" onchange="onFxChange()" onclick="event.stopPropagation()"></select>
-          <button class="fx-refresh" id="fx-refresh" title="Actualizar cotización" aria-label="Actualizar cotización" onclick="event.stopPropagation(); loadFx(true)"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+          <input id="fx-from" inputmode="none" placeholder="0" readonly oninput="calcFx()">
+          <span class="fx-cur" onclick="event.stopPropagation()"><span id="fx-from-code">USD</span><select id="fx-from-cur" aria-label="Moneda de origen" onchange="onFxCurChange('from')"></select></span>
         </span>
       </div>
-      <div class="field fx-row">
-        <span class="f-label">Precio</span>
+      <div class="field" onclick="setActiveFxInput('fx-to', 'to')">
+        <span class="f-label">A<small id="fx-to-name">Peso argentino</small></span>
         <span class="f-value">
-          <span class="fx-rate" id="fx-rate">—</span>
-          <select class="unit" id="fx-side" onchange="onFxChange()" onclick="event.stopPropagation()">
+          <input id="fx-to" inputmode="none" placeholder="0" readonly oninput="calcFx()">
+          <span class="fx-cur" onclick="event.stopPropagation()"><span id="fx-to-code">ARS</span><select id="fx-to-cur" aria-label="Moneda de destino" onchange="onFxCurChange('to')"></select></span>
+        </span>
+      </div>
+      <div class="field fx-quote">
+        <button class="fx-swap" id="fx-swap" title="Invertir monedas" aria-label="Invertir monedas" onclick="swapFx()"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16"/><path d="M3 8l4-4 4 4"/><path d="M17 20V4"/><path d="M13 16l4 4 4-4"/></svg>Invertir</button>
+        <span class="f-value">
+          <select class="unit fx-select" id="fx-casa" aria-label="Tipo de cotización" onchange="onFxChange()"></select>
+          <select class="unit fx-select" id="fx-side" aria-label="Compra o venta" onchange="onFxChange()">
             <option value="venta">Venta</option>
             <option value="compra">Compra</option>
           </select>
+          <span class="fx-ref" id="fx-ref">Referencia internacional</span>
+          <button class="fx-refresh" id="fx-refresh" title="Actualizar cotización" aria-label="Actualizar cotización" onclick="loadFx(true)"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
         </span>
-      </div>
-      <div class="field" onclick="setActiveFxInput('fx-foreign', 'foreign')">
-        <span class="f-label" id="fx-foreign-label">Dólares</span>
-        <span class="f-value"><input id="fx-foreign" inputmode="none" placeholder="0" readonly oninput="calcFx()"><span class="f-suffix" id="fx-code">USD</span></span>
-      </div>
-      <div class="field" onclick="setActiveFxInput('fx-ars', 'ars')">
-        <span class="f-label">Pesos</span>
-        <span class="f-value"><input id="fx-ars" inputmode="none" placeholder="0" readonly oninput="calcFx()"><span class="f-suffix">ARS</span></span>
       </div>
       <button class="result" onclick="copyText('fx-result-text')">
         <span class="r-label">Resultado</span><span></span>
@@ -1392,6 +1435,29 @@
           size -= 1;
           el.style.fontSize = size + 'px';
         }
+      });
+      fitFxInputs();
+    }
+    // Achica la letra de los montos de Divisas cuando no entran
+    let fitProbe;
+    function fitFxInputs() {
+      if (!$('view-fx').classList.contains('active')) return;
+      if (!fitProbe) {
+        fitProbe = document.createElement('span');
+        fitProbe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0';
+        document.body.appendChild(fitProbe);
+      }
+      ['fx-from', 'fx-to'].forEach(id => {
+        const el = $(id);
+        el.style.fontSize = '';
+        const cs = getComputedStyle(el);
+        const base = parseFloat(cs.fontSize);
+        ['fontFamily', 'fontSize', 'fontWeight', 'fontVariantNumeric', 'fontFeatureSettings'].forEach(k => fitProbe.style[k] = cs[k]);
+        fitProbe.style.letterSpacing = cs.letterSpacing;
+        fitProbe.textContent = el.value || el.placeholder;
+        const w = fitProbe.getBoundingClientRect().width;
+        const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+        if (w > room && room > 0) el.style.fontSize = Math.max(14, Math.floor(base * room / w)) + 'px';
       });
     }
     new MutationObserver(() => fitResults()).observe(document.querySelector('main'), { subtree: true, childList: true, characterData: true });
@@ -2000,37 +2066,66 @@
     }
 
     /* =========================================================
-       Divisas (cotizaciones del día de DolarApi.com)
+       Divisas
+       - Si una de las monedas es el peso argentino y DolarApi.com la cotiza,
+         se usa esa cotización (con tipo de dólar y compra/venta).
+       - Para el resto de los pares (o si DolarApi no la tiene) se usa la
+         referencia internacional del día (exchange-api, base USD).
        ========================================================= */
     const FX_SOURCES = ['https://dolarapi.com/v1/dolares', 'https://dolarapi.com/v1/cotizaciones'];
+    const FX_INTL_SOURCES = [
+      'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json',
+      'https://latest.currency-api.pages.dev/v1/currencies/usd.min.json'
+    ];
     const FX_CACHE_KEY = 'calculadora-g_fx_cache';
+    const FX_INTL_KEY = 'calculadora-g_fx_intl';
     const FX_PREF_KEY = 'calculadora-g_fx';
-    const FX_MAX_AGE = 10 * 60 * 1000;      // se vuelve a consultar si pasaron 10 minutos
-    const FX_NAMES = {
-      USD: ['Dólares', 'USD'], EUR: ['Euros', 'EUR'], BRL: ['Reales', 'BRL'],
-      CLP: ['Pesos chilenos', 'CLP'], UYU: ['Pesos uruguayos', 'UYU']
-    };
+    const FX_MAX_AGE = 10 * 60 * 1000;          // DolarApi: se vuelve a consultar a los 10 minutos
+    const FX_INTL_MAX_AGE = 3 * 60 * 60 * 1000; // internacional (cambia una vez por día): a las 3 horas
+    const FX_CURRENCIES = [
+      ['ARS', 'Peso argentino'], ['USD', 'Dólar estadounidense'], ['EUR', 'Euro'],
+      ['BRL', 'Real brasileño'], ['MXN', 'Peso mexicano'], ['CLP', 'Peso chileno'],
+      ['UYU', 'Peso uruguayo'], ['PYG', 'Guaraní paraguayo'], ['BOB', 'Boliviano'],
+      ['PEN', 'Sol peruano'], ['COP', 'Peso colombiano'], ['GBP', 'Libra esterlina'],
+      ['JPY', 'Yen japonés'], ['CNY', 'Yuan chino'], ['CAD', 'Dólar canadiense'],
+      ['AUD', 'Dólar australiano'], ['CHF', 'Franco suizo']
+    ];
+    const FX_NAME = Object.fromEntries(FX_CURRENCIES);
 
-    let fxRates = [];          // [{ key, moneda, casa, nombre, compra, venta, fecha }]
-    let fxSavedAt = 0;         // cuándo se bajaron (ms)
-    let fxState = 'idle';      // idle | loading | ok | offline | error
-    let fxDir = 'foreign';     // campo que escribe el usuario: 'foreign' o 'ars'
-    let fxPref = { key: 'USD-oficial', side: 'venta' };
-    try { Object.assign(fxPref, JSON.parse(localStorage.getItem(FX_PREF_KEY) || '{}')); } catch (e) {}
+    let fxRates = [];          // DolarApi: [{ key, moneda, casa, nombre, compra, venta, fecha }]
+    let fxSavedAt = 0;
+    let fxIntl = null;         // { date, rates: { ars: 1455.2, brl: 5.3, ... } } (por 1 USD)
+    let fxIntlAt = 0;
+    let fxState = 'idle';      // DolarApi: idle | loading | ok | offline | error
+    let fxIntlState = 'idle';  // internacional: idle | loading | ok | offline | error
+    let fxDir = 'from';        // campo que escribe el usuario: 'from' o 'to'
+    let fxPref = { from: 'USD', to: 'ARS', casa: 'oficial', side: 'venta' };
+    try {
+      const saved = JSON.parse(localStorage.getItem(FX_PREF_KEY) || '{}');
+      if (saved.key && !saved.from) {           // preferencia de la versión anterior ("USD-blue")
+        const [m, c] = String(saved.key).split('-');
+        if (FX_NAME[m]) { saved.from = m; saved.to = 'ARS'; }
+        if (c) saved.casa = c;
+        delete saved.key;
+      }
+      Object.assign(fxPref, saved);
+      if (!FX_NAME[fxPref.from]) fxPref.from = 'USD';
+      if (!FX_NAME[fxPref.to]) fxPref.to = 'ARS';
+    } catch (e) {}
     try {
       const c = JSON.parse(localStorage.getItem(FX_CACHE_KEY) || 'null');
       if (c && Array.isArray(c.rates)) { fxRates = c.rates; fxSavedAt = c.at || 0; }
     } catch (e) {}
+    try {
+      const c = JSON.parse(localStorage.getItem(FX_INTL_KEY) || 'null');
+      if (c && c.rates) { fxIntl = { date: c.date, rates: c.rates }; fxIntlAt = c.at || 0; }
+    } catch (e) {}
 
     function fxLabel(r) {
-      if (r.moneda !== 'USD') return r.nombre || r.moneda;
-      if (r.casa === 'bolsa') return 'Dólar MEP (bolsa)';
-      if (r.casa === 'contadoconliqui') return 'Dólar CCL';
-      return 'Dólar ' + (r.nombre || r.casa).replace(/^Dólar\s+/i, '');
-    }
-
-    function fxCurrent() {
-      return fxRates.find(r => r.key === fxPref.key) || fxRates.find(r => r.key === 'USD-oficial') || fxRates[0] || null;
+      if (r.moneda !== 'USD') return 'Oficial (BNA)';
+      if (r.casa === 'bolsa') return 'MEP (bolsa)';
+      if (r.casa === 'contadoconliqui') return 'CCL';
+      return (r.nombre || r.casa).replace(/^Dólar\s+/i, '');
     }
 
     function fxFormatDate(iso) {
@@ -2038,6 +2133,11 @@
       if (isNaN(d)) return '';
       const p = n => String(n).padStart(2, '0');
       return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function fxFormatDay(ymd) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd || '');
+      return m ? `${m[3]}/${m[2]}` : '';
     }
 
     async function fxFetchJson(url) {
@@ -2052,22 +2152,18 @@
       }
     }
 
-    async function loadFx(force) {
-      if (fxState === 'loading') return;
-      if (!force && fxRates.length && Date.now() - fxSavedAt < FX_MAX_AGE && fxState === 'ok') return;
+    async function loadFxArs(force) {
+      if (!force && fxRates.length && fxState === 'ok' && Date.now() - fxSavedAt < FX_MAX_AGE) return true;
       fxState = 'loading';
-      $('fx-refresh').classList.add('is-loading');
-      renderFxStatus();
-
       const results = await Promise.allSettled(FX_SOURCES.map(fxFetchJson));
       const rates = [];
+      const num = v => (typeof v === 'number' && isFinite(v) && v > 0) ? v : null;
       results.forEach((r, i) => {
         if (r.status !== 'fulfilled' || !Array.isArray(r.value)) return;
         r.value.forEach(it => {
           const moneda = String(it.moneda || '').toUpperCase();
-          if (!FX_NAMES[moneda]) return;
+          if (!FX_NAME[moneda] || moneda === 'ARS') return;
           if (i === 1 && moneda === 'USD') return;       // el dólar ya viene en la primera lista
-          const num = v => (typeof v === 'number' && isFinite(v) && v > 0) ? v : null;
           if (num(it.venta) === null && num(it.compra) === null) return;
           rates.push({
             key: moneda + '-' + it.casa, moneda, casa: it.casa, nombre: it.nombre,
@@ -2075,117 +2171,256 @@
           });
         });
       });
-
-      $('fx-refresh').classList.remove('is-loading');
       if (rates.length) {
         fxRates = rates;
         fxSavedAt = Date.now();
         fxState = 'ok';
         try { localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ at: fxSavedAt, rates })); } catch (e) {}
-        if (force) showToast('Cotización actualizada', 1500);
-      } else {
-        fxState = fxRates.length ? 'offline' : 'error';
-        if (force) showToast(fxRates.length ? 'Sin conexión: se usa la última cotización guardada' : 'No se pudo obtener la cotización', 2200);
+        return true;
       }
-      renderFxSelect();
+      fxState = fxRates.length ? 'offline' : 'error';
+      return false;
+    }
+
+    async function loadFxIntl(force) {
+      if (!force && fxIntl && fxIntlState === 'ok' && Date.now() - fxIntlAt < FX_INTL_MAX_AGE) return true;
+      fxIntlState = 'loading';
+      for (const url of FX_INTL_SOURCES) {
+        try {
+          const data = await fxFetchJson(url);
+          const src = data && data.usd;
+          if (!src || typeof src !== 'object') continue;
+          const rates = {};
+          FX_CURRENCIES.forEach(([code]) => {
+            const v = src[code.toLowerCase()];
+            if (typeof v === 'number' && isFinite(v) && v > 0) rates[code.toLowerCase()] = v;
+          });
+          rates.usd = 1;
+          if (Object.keys(rates).length < 3) continue;
+          fxIntl = { date: data.date || '', rates };
+          fxIntlAt = Date.now();
+          fxIntlState = 'ok';
+          try { localStorage.setItem(FX_INTL_KEY, JSON.stringify({ at: fxIntlAt, date: fxIntl.date, rates })); } catch (e) {}
+          return true;
+        } catch (e) { /* se prueba con la siguiente dirección */ }
+      }
+      fxIntlState = fxIntl ? 'offline' : 'error';
+      return false;
+    }
+
+    async function loadFx(force) {
+      if (fxState === 'loading' || fxIntlState === 'loading') return;
+      $('fx-refresh').classList.add('is-loading');
+      renderFxStatus();
+      const [okArs, okIntl] = await Promise.all([loadFxArs(force), loadFxIntl(force)]);
+      $('fx-refresh').classList.remove('is-loading');
+      if (force) {
+        const q = fxQuote();
+        const ok = q && (q.source === 'ars' ? okArs : q.source === 'intl' ? okIntl : true);
+        if (ok) showToast('Cotización actualizada', 1500);
+        else showToast(q ? 'Sin conexión: se usa la última cotización guardada' : 'No se pudo obtener la cotización', 2200);
+      }
+      renderFxControls();
       calcFx();
     }
 
-    function renderFxSelect() {
-      const sel = $('fx-casa');
-      sel.innerHTML = '';
-      if (!fxRates.length) {
-        const o = document.createElement('option');
-        o.textContent = fxState === 'loading' ? 'Cargando…' : 'Sin cotizaciones';
-        sel.appendChild(o);
-        sel.disabled = true;
-        return;
-      }
-      sel.disabled = false;
-      const groups = [['Dólar', fxRates.filter(r => r.moneda === 'USD')], ['Otras monedas', fxRates.filter(r => r.moneda !== 'USD')]];
-      groups.forEach(([name, list]) => {
-        if (!list.length) return;
-        const g = document.createElement('optgroup');
-        g.label = name;
-        list.forEach(r => {
-          const o = document.createElement('option');
-          o.value = r.key;
-          o.textContent = fxLabel(r);
-          g.appendChild(o);
-        });
-        sel.appendChild(g);
-      });
-      const cur = fxCurrent();
-      if (cur) sel.value = cur.key;
+    // Cotizaciones de DolarApi para una moneda (contra el peso)
+    function fxArsList(code) {
+      return fxRates.filter(r => r.moneda === code);
     }
 
-    function fxRate() {
-      const r = fxCurrent();
-      if (!r) return { r: null, rate: null };
-      // Si la cotización no tiene compra (por ejemplo, la tarjeta), se usa la venta
-      const compraOpt = $('fx-side').querySelector('option[value="compra"]');
-      compraOpt.disabled = r.compra === null;
-      let side = fxPref.side;
-      if (side === 'compra' && r.compra === null) side = 'venta';
-      if (side === 'venta' && r.venta === null) side = 'compra';
-      $('fx-side').value = side;
-      return { r, side, rate: r[side] };
+    // Devuelve cómo convertir 1 unidad de "from" en "to"
+    //   source 'same' | 'ars' (DolarApi) | 'intl' (referencia internacional)
+    //   rate: unidades de "to" por 1 de "from"
+    function fxQuote() {
+      const { from, to } = fxPref;
+      if (from === to) return { source: 'same', rate: 1 };
+
+      const other = from === 'ARS' ? to : to === 'ARS' ? from : null;
+      if (other) {
+        const list = fxArsList(other);
+        if (list.length) {
+          const r = list.find(x => x.casa === fxPref.casa) || list.find(x => x.casa === 'oficial') || list[0];
+          let side = fxPref.side;
+          if (side === 'compra' && r.compra === null) side = 'venta';
+          if (side === 'venta' && r.venta === null) side = 'compra';
+          const price = r[side];                       // pesos por 1 unidad de la otra moneda
+          return { source: 'ars', r, side, price, other, rate: from === 'ARS' ? 1 / price : price };
+        }
+      }
+
+      if (fxIntl) {
+        const a = fxIntl.rates[from.toLowerCase()], b = fxIntl.rates[to.toLowerCase()];
+        if (a && b) return { source: 'intl', rate: b / a, approx: !!other };
+      }
+      return null;
+    }
+
+    // Redondeo del factor que se muestra (y con el que se calcula, para que la cuenta cierre)
+    function fxRound(x) {
+      if (x >= 100) return Math.round(x * 100) / 100;
+      if (x >= 1) return Math.round(x * 10000) / 10000;
+      return parseFloat(x.toPrecision(4));
+    }
+    function fxDecs(x) { return x >= 100 ? 2 : x >= 1 ? 4 : 8; }
+
+    function renderFxCurrencies() {
+      ['from', 'to'].forEach(side => {
+        const sel = $(`fx-${side}-cur`);
+        if (!sel.options.length) {
+          FX_CURRENCIES.forEach(([code, name]) => {
+            const o = document.createElement('option');
+            o.value = code;
+            o.textContent = `${name} (${code})`;
+            sel.appendChild(o);
+          });
+        }
+        const code = fxPref[side];
+        sel.value = code;
+        $(`fx-${side}-code`).textContent = code;
+        $(`fx-${side}-name`).textContent = FX_NAME[code];
+      });
+    }
+
+    function renderFxControls() {
+      renderFxCurrencies();
+      const q = fxQuote();
+      const casaSel = $('fx-casa'), sideSel = $('fx-side');
+      const isArs = q && q.source === 'ars';
+      casaSel.hidden = sideSel.hidden = !isArs;
+      $('fx-ref').hidden = isArs;
+      if (isArs) {
+        const list = fxArsList(q.other);
+        casaSel.innerHTML = '';
+        list.forEach(r => {
+          const o = document.createElement('option');
+          o.value = r.casa;
+          o.textContent = fxLabel(r);
+          casaSel.appendChild(o);
+        });
+        casaSel.value = q.r.casa;
+        casaSel.disabled = list.length < 2;
+        sideSel.querySelector('option[value="compra"]').disabled = q.r.compra === null;
+        sideSel.querySelector('option[value="venta"]').disabled = q.r.venta === null;
+        sideSel.value = q.side;
+      } else {
+        $('fx-ref').textContent = !q ? 'Sin cotización'
+          : q.source === 'same' ? 'Misma moneda'
+          : 'Referencia internacional';
+      }
     }
 
     function renderFxStatus() {
       const el = $('fx-status');
-      const { r, side } = fxRate();
+      const q = fxQuote();
+      const loading = fxState === 'loading' || fxIntlState === 'loading';
       el.classList.remove('is-warn');
-      if (fxState === 'loading' && !r) { el.textContent = 'Buscando la cotización del día…'; return; }
-      if (!r) {
+      if (!q) {
+        if (loading) { el.textContent = 'Buscando la cotización del día…'; return; }
         el.textContent = 'No se pudo obtener la cotización. Revisá la conexión.';
         el.classList.add('is-warn');
         return;
       }
-      const when = fxFormatDate(r.fecha);
-      if (fxState === 'offline' || (fxState !== 'ok' && fxState !== 'loading')) {
-        el.textContent = `Sin conexión · cotización guardada${when ? ' del ' + when : ''}`;
-        el.classList.add('is-warn');
-        return;
+      if (q.source === 'same') { el.textContent = ''; return; }
+      let text, offline;
+      if (q.source === 'ars') {
+        const when = fxFormatDate(q.r.fecha);
+        const name = q.other === 'USD' ? 'Dólar ' + fxLabel(q.r) : FX_NAME[q.other] + ' oficial (BNA)';
+        offline = fxState === 'offline' || fxState === 'error';
+        text = offline
+          ? `Sin conexión · ${name}, ${q.side}${when ? ', guardada del ' + when : ''}`
+          : `${name}, ${q.side}${when ? ' · actualizado ' + when : ''}`;
+      } else {
+        const day = fxFormatDay(fxIntl.date);
+        offline = fxIntlState === 'offline' || fxIntlState === 'error';
+        text = (offline ? 'Sin conexión · ' : '') + `Referencia internacional${day ? ' del ' + day : ''}`;
+        if (q.approx) text += ' · puede diferir del valor en Argentina';
       }
-      el.textContent = `${fxLabel(r)}, ${side}${when ? ' · actualizado ' + when : ''}`;
+      el.textContent = text;
+      el.classList.toggle('is-warn', offline);
     }
 
     function calcFx() {
-      const { r, rate } = fxRate();
-      const code = r ? FX_NAMES[r.moneda][1] : 'USD';
-      $('fx-foreign-label').textContent = r ? FX_NAMES[r.moneda][0] : 'Dólares';
-      $('fx-code').textContent = code;
-      $('fx-rate').innerHTML = rate ? `<small>$</small>${formatEs(rate, 2)}` : '—';
+      const q = fxQuote();
       renderFxStatus();
-
-      const fIn = $('fx-foreign'), aIn = $('fx-ars');
+      const { from, to } = fxPref;
+      const inEl = $(fxDir === 'to' ? 'fx-to' : 'fx-from');
+      const outEl = $(fxDir === 'to' ? 'fx-from' : 'fx-to');
+      const inCode = fxDir === 'to' ? to : from;
+      const outCode = fxDir === 'to' ? from : to;
       const f2 = n => formatEs(n, 2);
-      if (!rate) {
-        $('fx-result-text').textContent = '0';
+
+      if (!q || inEl.value === '') {
+        outEl.value = '';
+        $('fx-result-text').textContent = `0 ${outCode}`;
         $('fx-formula').textContent = '';
+        fitFxInputs();
         return;
       }
-      if (fxDir === 'foreign') {
-        if (fIn.value === '') { aIn.value = ''; $('fx-result-text').textContent = '0 ARS'; $('fx-formula').textContent = ''; return; }
-        const f = parseNum(fIn.value);
-        const ars = f * rate;
-        aIn.value = numToField(ars, 2);
-        $('fx-result-text').textContent = `${f2(ars)} ARS`;
-        $('fx-formula').textContent = `${f2(f)} ${code} × ${f2(rate)} = ${f2(ars)} ARS`;
+      const amount = parseNum(inEl.value);
+      let result, formula;
+      if (q.source === 'same') {
+        result = amount;
+        formula = '';
       } else {
-        if (aIn.value === '') { fIn.value = ''; $('fx-result-text').textContent = `0 ${code}`; $('fx-formula').textContent = ''; return; }
-        const a = parseNum(aIn.value);
-        const f = a / rate;
-        fIn.value = numToField(f, 2);
-        $('fx-result-text').textContent = `${f2(f)} ${code}`;
-        $('fx-formula').textContent = `${f2(a)} ARS ÷ ${f2(rate)} = ${f2(f)} ${code}`;
+        // Factor en el sentido en que escribe el usuario (unidades de salida por 1 de entrada)
+        let rate = fxDir === 'to' ? 1 / q.rate : q.rate;
+        if (q.source === 'ars') {
+          // Con el peso se muestra siempre el precio de la otra moneda: × o ÷ ese precio
+          const p = fxRound(q.price);
+          const mul = outCode === 'ARS';
+          result = mul ? amount * p : amount / p;
+          formula = `${f2(amount)} ${inCode} ${mul ? '×' : '÷'} ${formatEs(p, fxDecs(p))} = ${f2(result)} ${outCode}`;
+        } else if (rate >= 1) {
+          const r = fxRound(rate);
+          result = amount * r;
+          formula = `${f2(amount)} ${inCode} × ${formatEs(r, fxDecs(r))} = ${f2(result)} ${outCode}`;
+        } else {
+          const inv = fxRound(1 / rate);
+          result = amount / inv;
+          formula = `${f2(amount)} ${inCode} ÷ ${formatEs(inv, fxDecs(inv))} = ${f2(result)} ${outCode}`;
+        }
       }
+      result = Math.round((result + Number.EPSILON) * 100) / 100;   // mismo redondeo en campo y resultado
+      outEl.value = numToField(result, 2);
+      $('fx-result-text').textContent = `${f2(result)} ${outCode}`;
+      $('fx-formula').textContent = formula;
+      fitFxInputs();
+    }
+
+    function saveFxPref() {
+      try { localStorage.setItem(FX_PREF_KEY, JSON.stringify(fxPref)); } catch (e) {}
     }
 
     function onFxChange() {
-      fxPref = { key: $('fx-casa').value || fxPref.key, side: $('fx-side').value };
-      try { localStorage.setItem(FX_PREF_KEY, JSON.stringify(fxPref)); } catch (e) {}
+      if (!$('fx-casa').hidden && $('fx-casa').value) fxPref.casa = $('fx-casa').value;
+      if (!$('fx-side').hidden) fxPref.side = $('fx-side').value;
+      saveFxPref();
+      renderFxControls();
+      calcFx();
+    }
+
+    function onFxCurChange(side) {
+      const code = $(`fx-${side}-cur`).value;
+      const other = side === 'from' ? 'to' : 'from';
+      // Si elige la misma moneda que la otra, se intercambian
+      if (code === fxPref[other]) fxPref[other] = fxPref[side];
+      fxPref[side] = code;
+      saveFxPref();
+      renderFxControls();
+      calcFx();
+    }
+
+    function swapFx() {
+      // Se invierten las monedas y se mantiene el número que estaba escribiendo
+      const fromIn = $('fx-from'), toIn = $('fx-to');
+      const typed = (fxDir === 'to' ? toIn : fromIn).value;
+      [fxPref.from, fxPref.to] = [fxPref.to, fxPref.from];
+      saveFxPref();
+      fromIn.value = typed;
+      toIn.value = '';
+      renderFxControls();
+      setActiveFxInput('fx-from', 'from');
       calcFx();
     }
 
@@ -2195,18 +2430,18 @@
     }
 
     function enterFx() {
-      renderFxSelect();
-      setActiveFxInput(fxDir === 'ars' ? 'fx-ars' : 'fx-foreign', fxDir);
+      renderFxControls();
+      setActiveFxInput(fxDir === 'to' ? 'fx-to' : 'fx-from', fxDir);
       calcFx();
       loadFx(false);
     }
 
     function clearFx() {
-      $('fx-foreign').value = '';
-      $('fx-ars').value = '';
-      fxDir = 'foreign';
+      $('fx-from').value = '';
+      $('fx-to').value = '';
+      fxDir = 'from';
       calcFx();
-      setActiveFxInput('fx-foreign', 'foreign');
+      setActiveFxInput('fx-from', 'from');
     }
 
     /* =========================================================
