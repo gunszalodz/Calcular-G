@@ -9,7 +9,7 @@
        Solo ASCII. Guarda un índice numérico y migra valores viejos. -->
   <script>
   (function () {
-    var THEMES = ['original', 'pink', 'cafe', 'peach', 'mono', 'paperdark'];
+    var THEMES = ['original', 'pink', 'cafe', 'peach', 'mono', 'paperdark', 'oceanlight'];
     function pickDefault() {
       var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       return dark ? 0 : 2;
@@ -172,6 +172,24 @@
       --press: #3d3832;
     }
 
+    /* Océano claro: gris azulado con acento verde agua, borrar en coral */
+    :root[data-theme="oceanlight"] {
+      --bg: #eef1f5;
+      --line: #d5dde5;
+      --text: #2b3136;
+      --muted: #7a8590;
+      --key: rgba(255, 255, 255, .5);
+      --key-line: rgba(40, 70, 100, .06);
+      --key2: rgba(255, 255, 255, .28);
+      --key2-fg: #179a8b;
+      --op: rgba(255, 255, 255, .28);
+      --op-fg: #179a8b;
+      --accent: #2aa999;
+      --on-accent: #ffffff;
+      --result: #128477;
+      --press: rgba(40, 70, 100, .09);
+    }
+
     /* =========================================================
        ESTILO COMÚN A TODOS LOS TEMAS (nacido del tema Océano)
        Fondo con degradé suave, teclas apenas marcadas, = con brillo,
@@ -302,6 +320,23 @@
       --c-equiv: #c6a8e8;
       --c-warn: #ff7d6b;
       --result-line: rgba(156, 197, 203, .45);
+    }
+
+    /* Océano claro */
+    :root[data-theme="oceanlight"] {
+      --bg-grad: linear-gradient(180deg, #d9e1e9 0%, #e6ebf0 34%, #f3f5f8 58%, #eef1f5 100%);
+      --eq-grad: linear-gradient(160deg, #45c4b2 0%, #22867e 100%);
+      --eq-grad-press: linear-gradient(160deg, #3bb1a0 0%, #1c736c 100%);
+      --eq-shadow: 0 6px 14px rgba(34, 134, 126, .28);
+      --c-clear: #e0524a;
+      --c-label: #3d6886;
+      --c-label-on: #1d415a;
+      --c-sub: #7a8a97;
+      --c-active: #128477;
+      --c-unit: #946410;
+      --c-equiv: #6a4db3;
+      --c-warn: #d23b3b;
+      --result-line: rgba(61, 104, 134, .4);
     }
 
     /* Reglas comunes */
@@ -918,7 +953,8 @@
 
     @media (hover: hover) {
       .k:hover:not(:disabled) { filter: brightness(1.08); }
-      :root[data-theme="cafe"] .k:hover:not(:disabled) { filter: brightness(.97); }
+      :root[data-theme="cafe"] .k:hover:not(:disabled),
+      :root[data-theme="oceanlight"] .k:hover:not(:disabled) { filter: brightness(.97); }
       .chip:not(.active):hover, .tab:not(.active):hover { color: var(--text); }
     }
   </style>
@@ -1889,7 +1925,8 @@
       { id: 'cafe',     label: 'Tema papel', bar: '#f3f0ea' },
       { id: 'peach',    label: 'Tema océano', bar: '#14324b' },
       { id: 'mono',     label: 'Tema grafito y naranja', bar: '#000000' },
-      { id: 'paperdark', label: 'Tema papel oscuro', bar: '#1a1815' }
+      { id: 'paperdark', label: 'Tema papel oscuro', bar: '#1a1815' },
+      { id: 'oceanlight', label: 'Tema océano claro', bar: '#dde4eb' }
     ];
 
     function getSavedThemeIndex() {
