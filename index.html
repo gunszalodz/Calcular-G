@@ -196,7 +196,10 @@
 
     body {
       color: var(--text);
-      height: 100dvh;
+      /* Fijo a los cuatro bordes: en iPhone, con la app instalada, 100dvh
+         mide menos que la pantalla y dejaba una franja vacía abajo */
+      position: fixed;
+      top: 0; bottom: 0; left: 0; right: 0;
       max-width: 520px;
       margin: 0 auto;
       display: flex;
@@ -560,7 +563,7 @@
     #fx-status.is-warn { color: var(--accent); }
 
     /* ===== Teclados ===== */
-    .pad { flex-shrink: 0; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
+    .pad { flex-shrink: 0; padding: 8px 12px max(12px, env(safe-area-inset-bottom)); }
     .pad[hidden] { display: none; }
 
     .grid {
@@ -575,8 +578,8 @@
       color: var(--kf, var(--text));
       box-shadow: inset 0 0 0 1px var(--key-line);
       border-radius: 10px;
-      font-size: 1.65rem;
-      font-weight: 400;
+      font-size: 2rem;
+      font-weight: 500;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -586,13 +589,13 @@
     .k:disabled { opacity: .2; cursor: not-allowed; }
 
     .k.alt { --kb: var(--key2); --kf: var(--key2-fg); }
-    .k.op  { --kb: var(--op);   --kf: var(--op-fg); font-size: 1.85rem; }
-    .k.eq  { --kb: var(--accent); --kf: var(--on-accent); font-size: 1.85rem; }
+    .k.op  { --kb: var(--op);   --kf: var(--op-fg); font-size: 2.3rem; font-weight: 500; }
+    .k.eq  { --kb: var(--accent); --kf: var(--on-accent); font-size: 2.3rem; font-weight: 600; }
     .k.eq:active { filter: brightness(1.12); background: var(--accent); }
     :root[data-theme="mono"] .k.op:active { background: #f08c12; }
-    .k.word { font-size: 1.25rem; font-weight: 500; }
+    .k.word { font-size: 1.45rem; font-weight: 600; }
     .k.wide { grid-column: span 2; }
-    .k svg.i { width: 24px; height: 24px; }
+    .k svg.i { width: 28px; height: 28px; stroke-width: 2; }
 
     /* Científica */
     .sci-grid {
@@ -604,14 +607,17 @@
     }
     .is-sci .sci-grid { display: grid; }
     .is-sci #calc-grid { grid-auto-rows: clamp(36px, 6dvh, 50px); gap: 5px; }
-    .is-sci #calc-grid .k { font-size: 1.3rem; border-radius: 8px; }
-    .is-sci #calc-grid .k.word { font-size: 1.1rem; }
+    .is-sci #calc-grid .k { font-size: 1.6rem; border-radius: 8px; }
+    .is-sci #calc-grid .k.op, .is-sci #calc-grid .k.eq { font-size: 1.8rem; }
+    .is-sci #calc-grid .k svg.i { width: 24px; height: 24px; }
+    .is-sci #calc-grid .k.word { font-size: 1.25rem; }
 
     .k.sci {
       --kb: transparent;
       --kf: var(--text);
       box-shadow: inset 0 0 0 1px var(--line);
-      font-size: 1.05rem;
+      font-size: 1.12rem;
+      font-weight: 500;
       border-radius: 8px;
     }
     .k.sci.angle { --kf: var(--accent); font-weight: 600; font-size: .95rem; letter-spacing: .04em; }
